@@ -99,8 +99,10 @@ class CanvasPlanAndExecuteHandler(PlanAndExecuteHandler):
                 instruction = f"[Correction Required]: {err}. Action: OUTCOME nodes are terminal goals and cannot act as a causal source for TRIGGERS."
             elif "boundary" in lower_err and "use constrains instead of triggers" in lower_err:
                 instruction = f"[Correction Required]: {err}. Action: BOUNDARY nodes are static constraints; use CONSTRAINS instead of TRIGGERS."
-            elif "logical flaw" in lower_err and "query" in lower_err and "methodological flaw" not in lower_err:
+            elif "logical flaw" in lower_err and "query" in lower_err and "methodological flaw" not in lower_err and "invalid target" not in lower_err:
                 instruction = f"[Correction Required]: {err}. Action: Unresolved QUERY nodes cannot activate or trigger other nodes until resolved."
+            elif "logical flaw" in lower_err and "query" in lower_err and "invalid target" in lower_err:
+                instruction = f"[Correction Required]: {err}. Action: QUERY nodes are exploratory markers; they can only connect to EVENT, RESOURCE, or CONCEPT."
             elif "fact categorization error" in lower_err:
                 instruction = f"[Correction Required]: {err}. Action: EVENT nodes are raw observations and cannot be validated; use REF instead."
             elif "lacks empirical weight to validates" in lower_err:
