@@ -81,12 +81,13 @@ def test_format_validation_errors_to_instructions(handler):
         "Edge[12]: VALIDATES must target a claim, concept, or unresolved question. Invalid target: ENTITY.",
         "Edge[13]: ENTITY[n1] is not an allowed source for CONSTRAINS.",
         "Edge[14]: Boundary Constraint cannot restrict static references or portals like RESOURCE[n1].",
-        "Edge[15]: GROUP[n1] is a spatial container; only REF or LINK is permitted."
+        "Edge[15]: GROUP[n1] is a spatial container; only REF or LINK is permitted.",
+        "Edge[16]: Logical Flaw - QUERY[n1] invalid target: INSIGHT."
     ]
 
     instructions = handler.format_validation_errors_to_instructions(errors)
 
-    assert len(instructions) == 17
+    assert len(instructions) == 18
     assert any("source_ref" in inst for inst in instructions)
     assert any("rationale" in inst for inst in instructions)
     assert any("reference existing nodes" in inst for inst in instructions)
@@ -104,3 +105,10 @@ def test_format_validation_errors_to_instructions(handler):
     assert any("CONSTRAINS source must be" in inst for inst in instructions)
     assert any("Boundary constraints cannot restrict static references" in inst for inst in instructions)
     assert any("GROUP nodes are spatial containers" in inst for inst in instructions)
+    assert any("QUERY nodes are exploratory markers" in inst for inst in instructions)
+
+@pytest.mark.asyncio
+async def test_query_connection_rule(handler):
+    errors = ["Edge[1]: Logical Flaw - QUERY[n1] invalid target: INSIGHT."]
+    instructions = handler.format_validation_errors_to_instructions(errors)
+    assert any("QUERY nodes are exploratory markers" in inst for inst in instructions)

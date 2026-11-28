@@ -554,95 +554,75 @@ class OntologyValidatorTool(BaseTool):
     def _validate_edges(self, edges: List[Dict[str, Any]], node_map: Dict[str, str]) -> List[str]:
         """
         Validates relationship logic against the Empirical Science Matrix.
-        Focuses on causal direction, evidence weight, and temporal integrity.
         """
         errors = []
 
+        # Map relation handlers to simplify conditional logic
+        edge_handlers = {
+            "TRIGGERS": self._handle_triggers,
+            "VALIDATES": self._handle_validates,
+            "CONSTRAINS": self._handle_constrains,
+        }
+
         for edge in edges:
             e_id = edge.get('id', 'UNKNOWN_EDGE_ID')
-            # Normalized relation extracted from matching Pydantic fields
             rel = edge.get('type', '').upper()
             src_id, tgt_id = edge.get('source', ''), edge.get('target', '')
 
-            # Resolve source and target types from the pre-built node_map
             s_type = node_map.get(src_id)
             t_type = node_map.get(tgt_id)
 
-            # Rule: Reference Integrity (Preventing graph orphans)
             if not s_type or not t_type:
-                errors.append(f"Edge[{e_id}]: Orphaned edge ({src_id}->{tgt_id}) - one or both nodes are undefined in node_map.")
+                errors.append(f"Edge[{e_id}]: Orphaned edge ({src_id}->{tgt_id}).")
                 continue
-
-            # Rule: Recursive Logic (Strictly prohibit self-loops)
             if src_id == tgt_id:
-                errors.append(f"Edge[{e_id}]: Self-referential loop detected on Node[{src_id}].")
+                errors.append(f"Edge[{e_id}]: Self-referential loop on Node[{src_id}].")
                 continue
-
-            # Rule: Global Centrality Restriction (Core FOCUS cannot be driven backwards)
-            if t_type == "FOCUS" and rel in {"TRIGGERS", "CONSTRAINS", "VALIDATES"}:
+            if t_type == "FOCUS" and rel in edge_handlers:
                 errors.append(f"Edge[{e_id}]: Directional Error - Central FOCUS cannot be driven by {rel} from Node[{src_id}].")
+            if s_type == "QUERY" and t_type not in {"EVENT", "RESOURCE", "CONCEPT"}:
+                errors.append(f"Edge[{e_id}]: Logical Flaw - QUERY[{src_id}] invalid target: {t_type}.")
 
-            # --- Sub-Logic: TRIGGERS (Causal Activation Flow) ---
-            if rel == "TRIGGERS":
-                # Rule: Passive Agent Error (Entities/Resources are inanimate and cannot 'act' directly)
-                if s_type in {"ENTITY", "RESOURCE"}:
-                    errors.append(f"Edge[{e_id}]: Static {s_type}[{src_id}] cannot TRIGGERS causality. Must be mediated by an EVENT (action).")
-
-                # Rule: Temporal Paradox (Future synthesis cannot trigger past empirical facts)
-                if s_type in {"OUTCOME", "INSIGHT"} and t_type == "EVENT":
-                    errors.append(f"Edge[{e_id}]: Temporal Paradox - Synthesis {s_type}[{src_id}] cannot TRIGGERS a past observation EVENT[{tgt_id}].")
-
-                # Rule: Directional Sink Logic (Outcomes are terminal sinks/goals)
-                if s_type == "OUTCOME":
-                    errors.append(f"Edge[{e_id}]: Terminal Violation - OUTCOME[{src_id}] is a research goal and cannot act as a causal source.")
-
-                # Rule: Static Boundary Restriction (Boundaries frame constraints; they do not drive loops)
-                if s_type == "BOUNDARY":
-                    errors.append(f"Edge[{e_id}]: BOUNDARY[{src_id}] is a static constraint. Use CONSTRAINS instead of TRIGGERS.")
-
-                # Rule: Unresolved Gap Integrity (Empty questions cannot trigger subsequent nodes)
-                if s_type == "QUERY":
-                    errors.append(f"Edge[{e_id}]: Logical Flaw - Unresolved QUERY[{src_id}] cannot activate or TRIGGERS other nodes.")
-
-            # --- Sub-Logic: VALIDATES (Empirical Evidence Support) ---
-            elif rel == "VALIDATES":
-                # Rule: Fact Categorization Error (Raw facts are observed parameters, not proven statements)
-                if t_type == "EVENT":
-                    errors.append(f"Edge[{e_id}]: Fact Categorization Error - EVENT[{tgt_id}] is a raw observation and cannot be validated. Use REF.")
-
-                # Rule: Weightless Validation (Abstract or functional nodes lack empirical weight to prove claims)
-                if s_type in {"QUERY", "BOUNDARY", "NAVIGATION"}:
-                    errors.append(f"Edge[{e_id}]: {s_type}[{src_id}] lacks empirical weight to VALIDATES. Use EVENT, RESOURCE, or INSIGHT.")
-
-                # Rule: Hypothesis-Outcome Direct Validation Prevention
-                if s_type == "QUERY" and t_type == "OUTCOME":
-                    errors.append(
-                        f"Edge[{e_id}]: Methodological Flaw - QUERY[{src_id}] (test question) "
-                        f"cannot directly VALIDATES OUTCOME[{tgt_id}] (hypothetical prediction). "
-                        f"A prediction cannot validate itself; it must be tested via an empirical EVENT or RESOURCE."
-                    )
-
-                # Rule: Target Restriction (Validations must lock onto an existing claim, concept, or query)
-                if t_type not in {"INSIGHT", "OUTCOME", "CONCEPT", "QUERY"}:
-                    errors.append(f"Edge[{e_id}]: VALIDATES must target a claim, concept, or unresolved question. Invalid target: {t_type}.")
-
-            # --- Sub-Logic: CONSTRAINS (Scope & Limitation Boundaries) ---
-            elif rel == "CONSTRAINS":
-                # Rule: Constraint Source Control (Only scope-defining components can enforce limits)
-                allowed_sources = {"BOUNDARY", "CONCEPT", "GROUP", "FOCUS"}
-                if s_type not in allowed_sources:
-                    errors.append(f"Edge[{e_id}]: {s_type}[{src_id}] is not an allowed source for CONSTRAINS.")
-
-                # Rule: Static Reference Shield (Scope constraints cannot mutate raw source records or portals)
-                if t_type in {"RESOURCE", "NAVIGATION"}:
-                    errors.append(f"Edge[{e_id}]: Boundary Constraint cannot restrict static references or portals like {t_type}[{tgt_id}].")
-
-            # --- Sub-Logic: Functional & Layout Containers ---
-            # Rule: Container Isolation (GROUP nodes act as macro wrappers; no physical causality allowed)
-            if s_type == "GROUP" and rel not in {"REF", "LINK"}:
-                errors.append(f"Edge[{e_id}]: GROUP[{src_id}] is a spatial container; only REF or LINK is permitted.")
+            # Dispatch specialized validation
+            if rel in edge_handlers:
+                errors.extend(edge_handlers[rel](edge, s_type, t_type, e_id))
+            elif s_type == "GROUP" and rel not in {"REF", "LINK"}:
+                errors.append(f"Edge[{e_id}]: GROUP[{src_id}] spatial constraint violation.")
 
         return errors
+
+    def _handle_triggers(self, edge, s_type, t_type, e_id):
+        errors = []
+        if s_type in {"ENTITY", "RESOURCE"}:
+            errors.append(f"Edge[{e_id}]: Static {s_type} cannot TRIGGERS. Use EVENT.")
+        if s_type in {"OUTCOME", "INSIGHT"} and t_type == "EVENT":
+            errors.append(f"Edge[{e_id}]: Temporal Paradox.")
+        if s_type == "OUTCOME":
+            errors.append(f"Edge[{e_id}]: Terminal Violation.")
+        if s_type == "BOUNDARY":
+            errors.append(f"Edge[{e_id}]: BOUNDARY static constraint.")
+        if s_type == "QUERY":
+            errors.append(f"Edge[{e_id}]: Logical Flaw - QUERY activation.")
+        return errors
+
+    def _handle_validates(self, edge, s_type, t_type, e_id):
+        errors = []
+        if t_type == "EVENT":
+            errors.append(f"Edge[{e_id}]: Fact Categorization Error.")
+        if s_type in {"QUERY", "BOUNDARY", "NAVIGATION"}:
+            errors.append(f"Edge[{e_id}]: {s_type} lacks weight to VALIDATES.")
+        if s_type == "QUERY" and t_type == "OUTCOME":
+            errors.append(f"Edge[{e_id}]: Methodological Flaw.")
+        if t_type not in {"INSIGHT", "OUTCOME", "CONCEPT", "QUERY"}:
+            errors.append(f"Edge[{e_id}]: VALIDATES invalid target: {t_type}.")
+        return errors
+
+    def _handle_constrains(self, edge, s_type, t_type, e_id):
+        if s_type not in {"BOUNDARY", "CONCEPT", "GROUP", "FOCUS"}:
+            return [f"Edge[{e_id}]: {s_type} not allowed for CONSTRAINS."]
+        if t_type in {"RESOURCE", "NAVIGATION"}:
+            return [f"Edge[{e_id}]: Boundary Constraint violation."]
+        return []
 
     def get_name(self) -> str:
         return "ontology_validator"
