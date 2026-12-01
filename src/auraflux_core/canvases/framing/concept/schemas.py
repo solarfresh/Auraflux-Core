@@ -38,6 +38,7 @@ class ConceptFramingAgentConfig(AgentConfig):
                     templates={"default": DEFAULT_CONCEPT_FRAMING_AGENT_PLAN_TEMPLATE},
                     template_variables={
                         "source_node": "The source CONCEPT node to be framed into 1-hop targets.",
+                        "nearby_context": "Optional read-only 1-hop neighborhood context around the CONCEPT node.",
                     },
                     output_format=OutputFormat.JSON,
                     output_schema=DEFAULT_CONCEPT_FRAMING_AGENT_PLAN_STAGE_OUTPUT_SCHEMA,
@@ -46,6 +47,7 @@ class ConceptFramingAgentConfig(AgentConfig):
                     templates={"default": DEFAULT_CONCEPT_FRAMING_AGENT_PLAN_REFINE_TEMPLATE},
                     template_variables={
                         "source_node": "The source CONCEPT node to be framed into 1-hop targets.",
+                        "nearby_context": "Optional read-only 1-hop neighborhood context around the CONCEPT node.",
                         "plan_output": "The output generated from the previous planning stage.",
                         "validation_warnings": "Validation error reasons and warnings.",
                     },

@@ -32,6 +32,7 @@ class QueryFramingAgentConfig(AgentConfig):
                     templates={'default': DEFAULT_FRAMING_AGENT_PLAN_TEMPLATE},
                     template_variables={
                         "source_node": "The source QUERY conceptual node to be framed.",
+                        "nearby_context": "Optional read-only 1-hop neighborhood context around the QUERY node.",
                     },
                     output_format=OutputFormat.JSON,
                     output_schema=DEFAULT_FRAMING_AGENT_PLAN_STAGE_OUTPUT_SCHEMA,
@@ -40,6 +41,7 @@ class QueryFramingAgentConfig(AgentConfig):
                     templates={'default': DEFAULT_FRAMING_AGENT_PLAN_REFINE_TEMPLATE},
                     template_variables={
                         "source_node": "The source QUERY conceptual node to be framed.",
+                        "nearby_context": "Optional read-only 1-hop neighborhood context around the QUERY node.",
                         "plan_output": "The output generated from the previous planning stage.",
                         "validation_warnings": "Validation error reasons and warnings.",
                     },
