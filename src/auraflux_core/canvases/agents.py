@@ -27,8 +27,17 @@ class KnowledgeArchitect(BaseAgent, CanvasPlanAndExecuteHandler):
         else:
             source_node_dict = source_node
 
+        nearby_context = payload.get("nearby_context", "")
+        if hasattr(nearby_context, "model_dump"):
+            nearby_context_val = json.dumps(nearby_context.model_dump(), ensure_ascii=False, indent=2)
+        elif isinstance(nearby_context, (dict, list)):
+            nearby_context_val = json.dumps(nearby_context, ensure_ascii=False, indent=2)
+        else:
+            nearby_context_val = str(nearby_context)
+
         return {
             "source_node": json.dumps(source_node_dict, ensure_ascii=False, indent=2),
+            "nearby_context": nearby_context_val,
         }
 
     def get_plan_refinement_context(
@@ -50,8 +59,17 @@ class KnowledgeArchitect(BaseAgent, CanvasPlanAndExecuteHandler):
         else:
             source_node_dict = source_node
 
+        nearby_context = payload.get("nearby_context", "")
+        if hasattr(nearby_context, "model_dump"):
+            nearby_context_val = json.dumps(nearby_context.model_dump(), ensure_ascii=False, indent=2)
+        elif isinstance(nearby_context, (dict, list)):
+            nearby_context_val = json.dumps(nearby_context, ensure_ascii=False, indent=2)
+        else:
+            nearby_context_val = str(nearby_context)
+
         return {
             "source_node": json.dumps(source_node_dict, ensure_ascii=False, indent=2),
+            "nearby_context": nearby_context_val,
             "plan_output": json.dumps(plan_output, ensure_ascii=False, indent=2),
             "validation_warnings": json.dumps(reasons, ensure_ascii=False, indent=2),
         }
