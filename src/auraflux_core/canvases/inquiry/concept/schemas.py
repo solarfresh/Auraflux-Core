@@ -38,6 +38,7 @@ class ConceptInquiryAgentConfig(AgentConfig):
                     templates={"default": DEFAULT_CONCEPT_INQUIRY_AGENT_PLAN_TEMPLATE},
                     template_variables={
                         "source_node": "The source CONCEPT node to be inspected for dependency gaps or conceptual tensions.",
+                        "nearby_context": "Read-only 1-hop nearby nodes context for gap/tension calibration and deduplication (non-connectable; empty/none if unavailable).",
                     },
                     output_format=OutputFormat.JSON,
                     output_schema=DEFAULT_CONCEPT_INQUIRY_AGENT_PLAN_STAGE_OUTPUT_SCHEMA,
@@ -46,6 +47,7 @@ class ConceptInquiryAgentConfig(AgentConfig):
                     templates={"default": DEFAULT_CONCEPT_INQUIRY_AGENT_PLAN_REFINE_TEMPLATE},
                     template_variables={
                         "source_node": "The source CONCEPT node to be inspected for dependency gaps or conceptual tensions.",
+                        "nearby_context": "Read-only 1-hop nearby nodes context (non-connectable; empty/none if unavailable).",
                         "plan_output": "The output generated from the previous planning stage.",
                         "validation_warnings": "Validation error reasons and warnings.",
                     },
