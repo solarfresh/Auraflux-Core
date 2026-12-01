@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import Field, NonNegativeInt
 
-from auraflux_core.canvases.framing.constants import (
+from auraflux_core.canvases.framing.query.constants import (
     DEFAULT_FRAMING_AGENT_PLAN_REFINE_TEMPLATE,
     DEFAULT_FRAMING_AGENT_PLAN_STAGE_OUTPUT_SCHEMA,
     DEFAULT_FRAMING_AGENT_PLAN_TEMPLATE,
@@ -13,7 +13,7 @@ from auraflux_core.core.schemas.messages import (OutputFormat, PromptConfig,
                                                  StageSpec, SystemPromptSpec)
 
 
-class FramingAgentConfig(AgentConfig):
+class QueryFramingAgentConfig(AgentConfig):
     """Configuration for FramingAgent."""
     name: str = 'FramingAgent'
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
