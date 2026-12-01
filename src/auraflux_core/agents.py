@@ -8,9 +8,14 @@ from auraflux_core.canvases.agents import KnowledgeArchitect
 from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
-from auraflux_core.canvases.framing.schemas import FramingAgentConfig
+from auraflux_core.canvases.framing.concept.schemas import \
+    ConceptFramingAgentConfig
+from auraflux_core.canvases.framing.query.schemas import \
+    QueryFramingAgentConfig
 from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
+from auraflux_core.canvases.inquiry.concept.schemas import \
+    ConceptInquiryAgentConfig
 from auraflux_core.canvases.logic_critique.schemas import \
     LogicCritiqueAgentConfig
 from auraflux_core.core.agents.base import BaseAgent
@@ -77,9 +82,17 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
         agent_class=KnowledgeArchitect,
         config_class=DecompositionAgentConfig
     ),
-    'FramingAgent': AgentImplementation(
+    'ConceptFramingAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
-        config_class=FramingAgentConfig
+        config_class=ConceptFramingAgentConfig
+    ),
+    'QueryFramingAgent': AgentImplementation(
+        agent_class=KnowledgeArchitect,
+        config_class=QueryFramingAgentConfig
+    ),
+    'ConceptInquiryAgent': AgentImplementation(
+        agent_class=KnowledgeArchitect,
+        config_class=ConceptInquiryAgentConfig
     ),
     'HypothesisAnalysisAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
