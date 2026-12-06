@@ -142,18 +142,22 @@ class ExtractKeywordsAgent(BaseAgent, PlanAndExecuteHandler):
     ) -> Dict[str, Any]:
         merged_plan = dict(current_plan)
 
+        # 1. Merge triples (existing logic with type safety)
         accumulated_clean: List[Dict[str, Any]] = list(
-            merged_plan.get("_accumulated_clean_triples", [])
+            merged_plan.get("_accumulated_clean_triples") or []
         )
         clean_key_to_index = {
             (t.get("subject"), t.get("predicate"), t.get("object")): idx
             for idx, t in enumerate(accumulated_clean)
+            if isinstance(t, dict)
         }
         verified_clean = []
         if hasattr(validation_result, "metadata") and isinstance(validation_result.metadata, dict):
-            verified_clean = validation_result.metadata.get("clean_triples", [])
+            verified_clean = validation_result.metadata.get("clean_triples") or []
 
         for c_item in verified_clean:
+            if not isinstance(c_item, dict):
+                continue
             c_key = (c_item.get("subject"), c_item.get("predicate"), c_item.get("object"))
 
             if c_key in clean_key_to_index:
@@ -163,13 +167,18 @@ class ExtractKeywordsAgent(BaseAgent, PlanAndExecuteHandler):
                 clean_key_to_index[c_key] = len(accumulated_clean)
                 accumulated_clean.append(c_item)
 
-        incoming_triples = refined_plan.get("triples", [])
+        incoming_triples = refined_plan.get("triples") if isinstance(refined_plan, dict) else []
+        incoming_triples = incoming_triples if isinstance(incoming_triples, list) else []
+
         candidate_triples = list(accumulated_clean)
         candidate_key_to_index = {
             (t.get("subject"), t.get("predicate"), t.get("object")): idx
             for idx, t in enumerate(candidate_triples)
+            if isinstance(t, dict)
         }
         for item in incoming_triples:
+            if not isinstance(item, dict):
+                continue
             key = (item.get("subject"), item.get("predicate"), item.get("object"))
 
             if key in candidate_key_to_index:
@@ -181,6 +190,29 @@ class ExtractKeywordsAgent(BaseAgent, PlanAndExecuteHandler):
 
         merged_plan["_accumulated_clean_triples"] = accumulated_clean
         merged_plan["triples"] = candidate_triples
+
+        # 2. Merge tags (clean, deduplicate, and preserve order)
+        clean_func = self._get_cleaner_function()
+        current_tags_list = current_plan.get("tags") if isinstance(current_plan.get("tags"), list) else []
+        current_tags = current_tags_list if current_tags_list is not None else []
+        refined_tags_val = (
+            refined_plan.get("tags")
+            if isinstance(refined_plan, dict) and isinstance(refined_plan.get("tags"), list)
+            else []
+        )
+        refined_tags = refined_tags_val if refined_tags_val is not None else []
+
+        merged_tags: List[str] = []
+        seen_tags = set()
+        for raw_tag in [*current_tags, *refined_tags]:
+            if not isinstance(raw_tag, str):
+                continue
+            cleaned_tag = clean_func(raw_tag) if clean_func else raw_tag
+            if cleaned_tag and isinstance(cleaned_tag, str) and cleaned_tag not in seen_tags:
+                seen_tags.add(cleaned_tag)
+                merged_tags.append(cleaned_tag)
+
+        merged_plan["tags"] = merged_tags
 
         return merged_plan
 

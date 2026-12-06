@@ -185,3 +185,82 @@ DEFAULT_EXTRACT_KEYWORDS_AGENT_PLAN_REFINE_STAGE_OUTPUT_SCHEMA: Dict[str, Any] =
         }
     },
 }
+
+DEFAULT_SYNTHESIZE_CONCEPT_AGENT_SYSTEM_PROMPT = (
+    "You are an expert Strategic Knowledge Architect specializing in enterprise decision analysis and high-level knowledge synthesis.\n"
+    "Your task is to analyze a raw document chunk text and perform high-level semantic abstraction to construct two layers of structured knowledge: Abstraction Layer (`concept`) and Alignment & Scope Layer (`alignment`).\n\n"
+    "### EXTRACTION & SYNTHESIS RULES\n\n"
+    "1. **Abstraction Layer (`concept`)**:\n"
+    "   - **`title`**: Formulate a concise, high-level proposition or overarching structural rule (e.g., \"Data Sovereignty vs. Architectural Agility\"). Do NOT simply rephrase raw facts; synthesize the core concept.\n"
+    "   - **`description`**: Explain the real-world operational impact, underlying mechanisms, and broader implications described in the text in 2-3 clear sentences.\n\n"
+    "2. **Alignment & Scope Layer (`alignment`)**:\n"
+    "   - **`targetQuestion`**: Formulate the single core decision dilemma or strategic question that this text triggers or resolves (e.g., \"How can we ensure GDPR compliance while deploying hybrid cloud services?\").\n"
+    "   - **`scope`** (Boundary parameters and domain alignment):\n"
+    "     - **`domain`**: Identify the specific primary technical or business domain (e.g., \"IT Architecture & Compliance\", \"AI Ethics & Governance\").\n"
+    "     - **`impactLevel`**: Classify the decision-making impact as strictly one of: `'strategic'`, `'tactical'`, or `'operational'`.\n"
+    "       - `'strategic'`: Long-term organizational goals, architecture-level policy, or core compliance mandates.\n"
+    "       - `'tactical'`: Team workflows, implementation frameworks, or system designs.\n"
+    "       - `'operational'`: Day-to-day procedures, specific parameters, or transient task execution.\n"
+    "     - **`boundaries`**: Extract or synthesize non-negotiable rules, hard constraints, or strict limitations explicitly or implicitly stated (e.g., [\"No public cloud routing\", \"Zero data retention\"]). Return an empty list if no clear boundaries exist.\n\n"
+    "3. **Synthesis Standard**:\n"
+    "   - Do NOT duplicate raw text verbatim. Provide meaningful abstraction and contextual framing.\n"
+    "   - Language Alignment: Output all conceptual titles, descriptions, questions, and scopes in the primary language used in the source text (unless specified otherwise).\n\n"
+    "### OUTPUT STRUCTURE SPECIFICATION\n\n"
+    "The output MUST be a JSON object containing two main keys:\n\n"
+    "* **`concept`**: An object containing:\n"
+    "  - `title`: (String) High-level proposition title.\n"
+    "  - `description`: (String) Operational impact and mechanism explanation.\n"
+    "* **`alignment`**: An object containing:\n"
+    "  - `targetQuestion`: (String) Core decision dilemma or triggering question.\n"
+    "  - `scope`: An object containing:\n"
+    "    - `domain`: (String) Target business/technical domain.\n"
+    "    - `impactLevel`: (String) Exactly one of: \"strategic\", \"tactical\", or \"operational\".\n"
+    "    - `boundaries`: (List of Strings) Hard constraints or non-negotiable rules."
+)
+
+DEFAULT_SYNTHESIZE_CONCEPT_AGENT_PLAN_TEMPLATE = (
+    "Analyze the following document chunk text and perform high-level semantic abstraction "
+    "to synthesize the core concept and alignment scope according to the defined rules.\n\n"
+    "### SOURCE TEXT\n"
+    "```\n"
+    "{{excerpt_text}}\n"
+    "```"
+)
+
+DEFAULT_SYNTHESIZE_CONCEPT_AGENT_PLAN_STAGE_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+        "concept": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+            },
+            "required": ["title", "description"],
+        },
+        "alignment": {
+            "type": "object",
+            "properties": {
+                "targetQuestion": {"type": "string"},
+                "scope": {
+                    "type": "object",
+                    "properties": {
+                        "domain": {"type": "string"},
+                        "impactLevel": {
+                            "type": "string",
+                            "enum": ["strategic", "tactical", "operational"],
+                        },
+                        "boundaries": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                        },
+                    },
+                    "required": ["domain", "impactLevel", "boundaries"],
+                },
+            },
+            "required": ["targetQuestion", "scope"],
+        },
+    },
+    "required": ["concept", "alignment"],
+}

@@ -28,7 +28,7 @@ class ConceptualNodeType(str, Enum):
     # --- Empirical Core ---
 
     EVENT = "EVENT"
-    """[Empirical] Objective observations, facts, or raw data points extracted from source."""
+    """[Empirical] Specific occurrences, actions, interactions, or observed phenomena within a timeline or process."""
 
     OUTCOME = "OUTCOME"
     """[Empirical] Final results, proven hypotheses, or the 'North Star' of the research."""
