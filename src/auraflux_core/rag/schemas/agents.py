@@ -23,6 +23,7 @@ class ExtractKeywordsAgentConfig(AgentConfig):
     """
     Dedicated AgentConfig for ExtractKeywordsAgent with specialized domain defaults.
     """
+    name: str = "ExtractKeywordsAgent"
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'plan_and_execute'
     prompt_config: PromptConfig = Field(
@@ -70,6 +71,7 @@ class SynthesizeConceptAgentConfig(AgentConfig):
     """
     Dedicated AgentConfig for SynthesizeConceptAgent with specialized domain defaults.
     """
+    name: str = "SynthesizeConceptAgent"
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'direct'
     prompt_config: PromptConfig = Field(

@@ -318,14 +318,17 @@ class ExtractKeywordsAgent(BaseAgent, PlanAndExecuteHandler):
     ) -> List[Message]:
         return []
 
-    def build_synthesis_messages(
+    def should_bypass_synthesis(
         self,
         payload: Dict[str, Any],
         plan_output: Dict[str, Any],
-        tool_results: List[Message],
-        agent: "BaseAgent",
-    ) -> List[Message]:
-        return []
+        tool_results: List[Message]
+    ) -> bool:
+        """
+        Hook for determining if the synthesis stage should be bypassed.
+        Default: False (synthesis is executed).
+        """
+        return True
 
     def parse_final_output(
         self, payload: Dict[str, Any], plan_output: Dict[str, Any], raw_llm_output: str
