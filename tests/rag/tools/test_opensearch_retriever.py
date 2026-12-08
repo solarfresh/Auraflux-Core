@@ -48,7 +48,7 @@ class TestOpenSearchDSLBuilder:
         config = OpenSearchHybridConfig(
             query_items=items,
             top_k=5,
-            filters={"project_id": "proj_123", "tags": ["v1", "v2"]},
+            filters={"repository_id": "repo_123", "tags": ["v1", "v2"]},
         )
 
         dsl = OpenSearchDSLBuilder.build_hybrid_query(config)
@@ -63,7 +63,7 @@ class TestOpenSearchDSLBuilder:
 
         filters = filter_clause["bool"]["filter"]
         assert len(filters) == 2
-        assert {"term": {"project_id": "proj_123"}} in filters
+        assert {"term": {"repository_id": "repo_123"}} in filters
         assert {"terms": {"tags": ["v1", "v2"]}} in filters
 
     def test_build_hybrid_query_exceeds_max_queries_raises_error(self):
@@ -109,7 +109,7 @@ class TestOpenSearchHybridRetriever:
         results = await retriever.retrieve(
             query_items=query_items,
             top_k=2,
-            filters={"project_id": "proj_abc"},
+            filters={"repository_id": "repo_abc"},
         )
 
         mock_embedding_model.embed_query.assert_awaited_once_with("safety standards")

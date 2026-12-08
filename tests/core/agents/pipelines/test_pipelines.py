@@ -20,7 +20,9 @@ class MockAgentWithHandler(BaseAgent, PlanAndExecuteHandler):
         mock_config = MagicMock()
         mock_config.name = "MockPlanAgent"
         mock_config.pipeline_name = "plan_and_execute"
-        mock_config.prompt_config = None
+        mock_prompt_config = MagicMock()
+        mock_prompt_config.stages = ["plan", "synthesis"]
+        mock_config.prompt_config = mock_prompt_config
         mock_client_manager = MagicMock()
 
         super().__init__(config=mock_config, client_manager=mock_client_manager)
