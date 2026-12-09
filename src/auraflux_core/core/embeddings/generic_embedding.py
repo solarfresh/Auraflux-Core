@@ -17,12 +17,13 @@ class GenericEmbedding(BaseEmbedding):
         if not texts:
             return []
 
-        embeddings = await self.client_manager.embed(
-            provider=self.provider,
-            model=self.model,
-            input=texts,
-            **self.config.parameters
-        )
+        embedding_parameters = self.config.parameters
+        embedding_parameters.update({
+            "provider": self.provider,
+            "model": self.model,
+            "input": texts,
+        })
+        embeddings = await self.client_manager.embed(**embedding_parameters)
         return embeddings
 
     async def _embed_query_impl(self, text: str) -> List[float]:
@@ -30,10 +31,11 @@ class GenericEmbedding(BaseEmbedding):
         Internal implementation to generate a vector embedding for a single query string.
         Logging and error handling are managed by the BaseEmbedding parent class.
         """
-        embeddings = await self.client_manager.embed(
-            provider=self.provider,
-            model=self.model,
-            input=[text],
-            **self.config.parameters
-        )
+        embedding_parameters = self.config.parameters
+        embedding_parameters.update({
+            "provider": self.provider,
+            "model": self.model,
+            "input": [text],
+        })
+        embeddings = await self.client_manager.embed(**embedding_parameters)
         return embeddings[0]

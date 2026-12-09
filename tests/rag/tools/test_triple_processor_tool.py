@@ -62,9 +62,6 @@ class TestTripleProcessorTool:
         assert tool._split_enumerated_object("《蘋果》, 『香蕉』, 「橘子」", patterns) == ["蘋果", "香蕉", "橘子"]
         assert tool._split_enumerated_object("「成長」並『擴張』、獲利", patterns) == ["成長", "擴張", "獲利"]
 
-    # ----------------------------------------------------------------------
-    # Tool 端到端 process_triples 與 run 方法測試
-    # ----------------------------------------------------------------------
     @pytest.mark.asyncio
     async def test_process_triples_e2e(self, tool):
         raw_triples = [

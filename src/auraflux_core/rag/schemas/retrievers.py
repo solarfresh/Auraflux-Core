@@ -27,7 +27,7 @@ class HybridSearchConfig(BaseModel):
     )
     filters: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Generic key-value criteria for payload/metadata filtering (e.g., {'project_id': 'proj_123'})."
+        description="Generic key-value criteria for payload/metadata filtering (e.g., {'repository_id': 'proj_123'})."
     )
 
 
@@ -52,7 +52,7 @@ class HybridRetrieverInput(BaseModel):
     )
     filters: Optional[Dict[str, Any]] = Field(
         default=None,
-        description="Generic metadata filtering key-value criteria (e.g., {'project_id': 'proj_123'})."
+        description="Generic metadata filtering key-value criteria (e.g., {'repository_id': 'proj_123'})."
     )
 
 
@@ -75,5 +75,5 @@ class RetrievalResult(BaseModel):
     )
     metadata: Dict[str, Any] = Field(
         default_factory=dict,
-        description="Arbitrary key-value metadata payload (e.g., project_id, file_id, chunk_id, location)."
+        description="Arbitrary key-value metadata payload (e.g., repository_id, file_id, chunk_id, location)."
     )

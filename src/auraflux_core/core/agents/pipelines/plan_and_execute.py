@@ -382,6 +382,15 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         Synthesizes tool execution results and plan output into a raw LLM response.
         """
         handler = cast(PlanAndExecuteHandler, agent)
+
+        prompt_config = agent.prompt_formatter.prompt_config
+        stages = None
+        if prompt_config is not None:
+            stages = prompt_config.stages
+
+        if stages is None or handler.SYNTHESIS_STAGE_KEY not in stages:
+            return ""
+
         if handler.should_bypass_synthesis(payload, plan_output, tool_results):
             logger.info("synthesis_stage_bypassed")
             return ""

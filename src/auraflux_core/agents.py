@@ -24,6 +24,7 @@ from auraflux_core.core.protocols.clients import ClientManagerProtocol
 from auraflux_core.core.protocols.tools import ToolProtocol
 from auraflux_core.core.schemas.agents import AgentConfig
 from auraflux_core.rag.agents.keywords_extractor import ExtractKeywordsAgent
+from auraflux_core.rag.schemas.agents import ExtractKeywordsAgentConfig, SynthesizeConceptAgentConfig
 
 Agent = Union[
     MentalModelAgent,
@@ -72,8 +73,13 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     # RAG Agents
     'ExtractKeywordsAgent': AgentImplementation(
         agent_class=ExtractKeywordsAgent,
-        config_class=AgentConfig
+        config_class=ExtractKeywordsAgentConfig
     ),
+    'SynthesizeConceptAgent': AgentImplementation(
+        agent_class=BaseAgent,
+        config_class=SynthesizeConceptAgentConfig
+    ),
+    # Canvas Agents
     'BoundaryAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
         config_class=BoundaryAgentConfig
