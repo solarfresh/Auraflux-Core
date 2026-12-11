@@ -77,3 +77,15 @@ def test_audit_context_is_blind_and_invalid_verdicts_end_run(agent):
         ValidationResult(is_valid=False, reasons=[]),
     )
     assert plan_output["kept_framing_items"] == []
+
+
+def test_final_output_envelope(agent):
+    proposal = {"type": "claim", "proposition": "p", "extension_question": "q?"}
+    assert agent.parse_final_output({}, {}, '{"proposals": [%s]}' % __import__("json").dumps(proposal)) == {
+        "proposals": [proposal], "termination_reason": "completed"}
+    assert agent.parse_final_output({}, {}, '{"proposals": []}') == {
+        "proposals": [], "termination_reason": "no_proposals"}
+    assert agent.parse_final_output({}, {"raw_items": []}, "") == {
+        "proposals": [], "termination_reason": "no_framing_items"}
+    assert agent.parse_final_output({}, {"raw_items": [_item("a")]}, "") == {
+        "proposals": [], "termination_reason": "all_rejected"}

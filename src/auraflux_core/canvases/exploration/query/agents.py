@@ -1,3 +1,4 @@
+import json
 from typing import Any, Dict, List, Optional
 
 from auraflux_core.core.agents.base import BaseAgent
@@ -134,7 +135,18 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
 
     def parse_final_output(
         self, payload: Dict[str, Any], plan_output: Dict[str, Any], raw_llm_output: str
-    ) -> Any:
-        if not raw_llm_output:
-            return plan_output.get("kept_framing_items", [])
-        return raw_llm_output
+    ) -> Dict[str, Any]:
+        # Unified envelope (D09): proposals only, with termination reason.
+        if raw_llm_output:
+            try:
+                proposals = json.loads(raw_llm_output).get("proposals", [])
+            except (ValueError, AttributeError):
+                logger.warning("Stage 3 output is not valid JSON: %r", raw_llm_output)
+                proposals = []
+            if not isinstance(proposals, list):
+                proposals = []
+            reason = "completed" if proposals else "no_proposals"
+            return {"proposals": proposals, "termination_reason": reason}
+        if not plan_output.get("raw_items", self._framing_items(plan_output)):
+            return {"proposals": [], "termination_reason": "no_framing_items"}
+        return {"proposals": [], "termination_reason": "all_rejected"}
