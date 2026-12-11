@@ -23,12 +23,17 @@ def agent(mock_agent_config, mock_client_manager):
 
 
 def _item(name, paraphrase=False):
-    return {"perspective": name, "sub_question": f"{name}?", "is_paraphrase": paraphrase}
+    return {"perspective": name, "sub_question": f"{name}?", "_paraphrase": paraphrase}
 
 
 def _merged(agent, items):
+    verdicts = [
+        {"item_id": f"item-{i + 1}", "verdict": "rejected" if item["_paraphrase"] else "qualified"}
+        for i, item in enumerate(items)
+    ]
     return agent.merge_refined_plan(
-        {}, {}, {"items": items}, ValidationResult(is_valid=False, reasons=[])
+        {}, {"items": items}, {"verdicts": verdicts},
+        ValidationResult(is_valid=False, reasons=[]),
     )
 
 
@@ -59,3 +64,16 @@ def test_rejected_item_not_in_stage3_input(agent):
     context = agent.get_synthesis_context({"query": "q"}, plan_output, [])
     perspectives = [item["perspective"] for item in context["kept_framing_items"]]
     assert perspectives == ["kept"]
+
+
+def test_audit_context_is_blind_and_invalid_verdicts_end_run(agent):
+    context = agent.get_plan_refinement_context(
+        {"query": "q"}, {"items": [_item("a")]},
+        ValidationResult(is_valid=False, reasons=[]),
+    )
+    assert context["items"] == [{"item_id": "item-1", "sub_question": "a?"}]
+    plan_output = agent.merge_refined_plan(
+        {}, {"items": [_item("a")]}, {"verdicts": []},
+        ValidationResult(is_valid=False, reasons=[]),
+    )
+    assert plan_output["kept_framing_items"] == []

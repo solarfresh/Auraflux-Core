@@ -22,13 +22,26 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
             "context": payload.get("context", payload.get("neighbor_context", "")),
         }
 
+    @staticmethod
+    def _framing_items(plan_output: Dict[str, Any]) -> List[Dict[str, Any]]:
+        return plan_output.get(
+            "items",
+            plan_output.get("sub_questions", plan_output.get("framing_items", [])),
+        )
+
+    @staticmethod
+    def _audit_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        # Blind audit input: code-assigned item_id plus sub_question only.
+        # Perspectives and neighborhood context are not passed (D10).
+        return [
+            {"item_id": f"item-{index + 1}", "sub_question": item.get("sub_question", "")}
+            for index, item in enumerate(items)
+        ]
+
     async def inspect_plan_output(
         self, payload: Dict[str, Any], plan_output: Dict[str, Any]
     ) -> ValidationResult:
-        if plan_output.get("audit_completed"):
-            return ValidationResult(is_valid=True, reasons=[])
-
-        items = plan_output.get("items", plan_output.get("sub_questions", plan_output.get("framing_items", [])))
+        items = self._framing_items(plan_output)
         if len(items) == 0:
             return ValidationResult(is_valid=True, reasons=[])
         return ValidationResult(
@@ -45,7 +58,7 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
     ) -> Optional[Dict[str, Any]]:
         return {
             "query": payload.get("query", ""),
-            "plan_output": plan_output,
+            "items": self._audit_items(self._framing_items(plan_output)),
         }
 
     def merge_refined_plan(
@@ -55,16 +68,30 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
         refined_plan: Dict[str, Any],
         validation_result: ValidationResult,
     ) -> Dict[str, Any]:
-        # Filter out paraphrase items and mark audit_completed = True
-        items = refined_plan.get("items", refined_plan.get("sub_questions", refined_plan.get("framing_items", [])))
+        # Audit returns verdicts only; kept items come from the original
+        # plan by item_id, so the audit cannot rewrite/add/remove items.
+        items = self._framing_items(current_plan)
+        verdicts = refined_plan.get("verdicts", [])
+        verdict_by_id = {
+            v.get("item_id"): v.get("verdict") for v in verdicts if isinstance(v, dict)
+        }
+        expected_ids = {f"item-{i + 1}" for i in range(len(items))}
+        if (
+            not isinstance(verdicts, list)
+            or len(verdicts) != len(items)
+            or set(verdict_by_id) != expected_ids
+            or not set(verdict_by_id.values()) <= {"qualified", "rejected"}
+        ):
+            # Silent for now, warning logged; retry/error later (D22)
+            logger.warning("Audit verdicts invalid, ending run: %r", verdicts)
+            return {"kept_framing_items": [], "raw_items": items}
         kept_items = [
-            item for item in items
-            if not item.get("is_paraphrase", False) and not item.get("paraphrase", False)
+            item for i, item in enumerate(items)
+            if verdict_by_id[f"item-{i + 1}"] == "qualified"
         ]
         return {
             "kept_framing_items": kept_items,
             "raw_items": items,
-            "audit_completed": True,
         }
 
     async def execute_tool_workflow(
