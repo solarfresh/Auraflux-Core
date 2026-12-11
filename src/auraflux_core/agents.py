@@ -6,6 +6,10 @@ from auraflux_core.alignment.objective_claim.agents import ObjectiveClaimAgent
 from auraflux_core.alignment.threshold_claim.agents import ThresholdClaimAgent
 from auraflux_core.canvases.agents import KnowledgeArchitect
 from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
+from auraflux_core.canvases.exploration.query.agents import \
+    ForwardExplorationQueryAgent
+from auraflux_core.canvases.exploration.query.schemas import \
+    ForwardExplorationQueryAgentConfig
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
 from auraflux_core.canvases.framing.concept.schemas import \
@@ -107,6 +111,10 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     'LogicCritiqueAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
         config_class=LogicCritiqueAgentConfig
+    ),
+    'ForwardExplorationQueryAgent': AgentImplementation(
+        agent_class=ForwardExplorationQueryAgent,
+        config_class=ForwardExplorationQueryAgentConfig
     ),
     # 'OntologyAuditor': AgentImplementation(
     #     agent_class=OntologyAuditor,
