@@ -23,7 +23,7 @@ FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE = (
     "4. Output strictly in JSON format containing an 'items' array.\n\n"
     "### Expected JSON Output Format:\n"
     "{{\n"
-    '  "verdicts": [\n'
+    '  "items": [\n'
     "    {{\n"
     '      "perspective": "the slicing perspective",\n'
     '      "sub_question": "the sub-question extending this perspective"\n'
