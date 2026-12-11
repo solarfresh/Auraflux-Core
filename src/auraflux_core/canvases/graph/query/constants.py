@@ -1,5 +1,7 @@
 from typing import Any, Dict
 
+from auraflux_core.canvases.constants import (
+    SHARED_SAFETY_CONSTRAINTS_EN, get_json_output_format_en)
 from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeType
 
 # Uniform mapping: propositions land as CONCEPT, extension questions as QUERY,
@@ -67,7 +69,8 @@ GRAPH_QUERY_SYSTEM_PROMPT_EN = (
     "Do not split node types by inference, hypothesis, or claim.\n"
     "Node label is a short memorable title; content is the full description. "
     "Provide rationale for every node, and label, evidence and rationale for every edge.\n"
-    "Reply in the language of the input query. Output JSON only."
+    "Reply in the language of the input query. Output JSON only.\n\n"
+    f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
 GRAPH_QUERY_PLAN_TEMPLATE = (
@@ -78,7 +81,7 @@ GRAPH_QUERY_PLAN_TEMPLATE = (
     "2. Map the extension question to a QUERY node: short memorable label, full question as content, plus rationale.\n"
     "3. Connect source query -> CONCEPT and CONCEPT -> QUERY with REF edges, each with label, evidence and rationale.\n"
     "4. Keep qualified proposals only; discard unqualified ones.\n"
-    "Output JSON with nodes and edges only."
+    f"{get_json_output_format_en(content_placeholder='Full proposition or question description', rationale_placeholder='Why this node is created')}"
 )
 
 GRAPH_QUERY_PLAN_REFINE_TEMPLATE = (
@@ -86,6 +89,6 @@ GRAPH_QUERY_PLAN_REFINE_TEMPLATE = (
     "Previous plan output: {plan_output}\n"
     "Validation warnings: {validation_warnings}\n\n"
     "Fix the nodes and edges so validation passes: proposition nodes are CONCEPT, "
-    "question nodes are QUERY, all edges are REF, and every node is connected. "
-    "Output JSON with nodes and edges only."
+    "question nodes are QUERY, all edges are REF, and every node is connected.\n"
+    f"{get_json_output_format_en(content_placeholder='Full proposition or question description', rationale_placeholder='Explanation addressing the validation fix')}"
 )
