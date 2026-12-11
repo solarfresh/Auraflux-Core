@@ -18,7 +18,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["id", "label", "type"],
+                "required": ["id", "label", "type", "content", "rationale"],
                 "properties": {
                     "id": {"type": "string"},
                     "label": {"type": "string", "minLength": 1},
@@ -40,7 +40,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["source", "target", "type"],
+                "required": ["source", "target", "type", "label", "evidence", "rationale"],
                 "properties": {
                     "source": {"type": "string"},
                     "target": {"type": "string"},
@@ -48,7 +48,11 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
                         "type": "string",
                         "enum": [GRAPH_QUERY_EDGE_TYPE.value],
                     },
-                    "rationale": {"type": "string"},
+                    "label": {"type": "string", "minLength": 1},
+                    "evidence": {"type": "string", "minLength": 1},
+                    "weight": {"type": "number"},
+                    "rationale": {"type": "string", "minLength": 1},
+                    "metadata": {"type": "object"},
                 },
             },
         },
@@ -61,6 +65,8 @@ GRAPH_QUERY_SYSTEM_PROMPT_EN = (
     "Map every proposition uniformly to a CONCEPT node and its following "
     "extension question to a QUERY node, connected with REF edges. "
     "Do not split node types by inference, hypothesis, or claim.\n"
+    "Node label is a short memorable title; content is the full description. "
+    "Provide rationale for every node, and label, evidence and rationale for every edge.\n"
     "Reply in the language of the input query. Output JSON only."
 )
 
@@ -68,9 +74,9 @@ GRAPH_QUERY_PLAN_TEMPLATE = (
     "Source query node: {source_node}\n"
     "Exploration proposals: {proposals}\n\n"
     "Land each proposal onto the graph:\n"
-    "1. Map the proposition to a CONCEPT node (label and content from the proposition).\n"
-    "2. Map the extension question to a QUERY node.\n"
-    "3. Connect source query -> CONCEPT and CONCEPT -> QUERY with REF edges.\n"
+    "1. Map the proposition to a CONCEPT node: short memorable label as title, full proposition as content, plus rationale.\n"
+    "2. Map the extension question to a QUERY node: short memorable label, full question as content, plus rationale.\n"
+    "3. Connect source query -> CONCEPT and CONCEPT -> QUERY with REF edges, each with label, evidence and rationale.\n"
     "4. Keep qualified proposals only; discard unqualified ones.\n"
     "Output JSON with nodes and edges only."
 )

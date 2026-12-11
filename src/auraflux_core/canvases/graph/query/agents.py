@@ -67,61 +67,47 @@ class GraphQueryAgent(BaseAgent, CanvasPlanAndExecuteHandler):
     ) -> Dict[str, Any]:
         return {}
 
-    @staticmethod
-    def _land_proposals(
-        source_id: str, proposals: List[Dict[str, Any]]
-    ) -> ConceptualGraph:
-        nodes: Dict[str, ConceptualNode] = {}
-        edges: List[ConceptualEdge] = []
-        for proposal in proposals:
-            proposition = str(proposal.get("proposition", "")).strip()
-            question = str(proposal.get("extension_question", "")).strip()
-            # Per-item filtering: unqualified proposals are discarded.
-            if not proposition or not question:
-                logger.warning("Discarding unqualified proposal: %r", proposal)
-                continue
-            concept = ConceptualNode(
-                id=str(uuid4()),
-                label=proposition,
-                type=GRAPH_QUERY_PROPOSITION_NODE_TYPE,
-                content=proposition,
-                anchor_id=source_id,
-            )
-            query = ConceptualNode(
-                id=str(uuid4()),
-                label=question,
-                type=GRAPH_QUERY_QUESTION_NODE_TYPE,
-                content=question,
-                anchor_id=concept.id,
-            )
-            nodes[concept.id] = concept
-            nodes[query.id] = query
-            edges.append(ConceptualEdge(
-                source=source_id, target=concept.id,
-                type=GRAPH_QUERY_EDGE_TYPE,
-            ))
-            edges.append(ConceptualEdge(
-                source=concept.id, target=query.id,
-                type=GRAPH_QUERY_EDGE_TYPE,
-            ))
-        return ConceptualGraph(nodes=nodes, edges=edges)
-
     def parse_final_output(
         self, payload: Dict[str, Any], plan_output: Dict[str, Any], raw_llm_output: str
     ) -> Dict[str, Any]:
-        source_node = payload.get("source_node", {})
-        source_id = (
-            source_node.get("id", "unknown")
-            if isinstance(source_node, dict)
-            else getattr(source_node, "id", "unknown")
-        )
-        proposals = payload.get("proposals", [])
-        if not isinstance(proposals, list):
-            proposals = []
-        graph = self._land_proposals(source_id, proposals)
+        # LLM refined output provides full node/edge fields (short label,
+        # content, rationale, evidence); code only filters per item.
+        data = plan_output
+        if raw_llm_output:
+            try:
+                parsed = json.loads(raw_llm_output)
+                if isinstance(parsed, dict) and parsed.get("nodes"):
+                    data = parsed
+            except ValueError:
+                logger.warning("Refined output is not valid JSON: %r", raw_llm_output)
+        nodes: Dict[str, ConceptualNode] = {}
+        for item in data.get("nodes", []):
+            try:
+                node = ConceptualNode(**item)
+            except Exception:
+                logger.warning("Discarding unqualified node: %r", item)
+                continue
+            if node.type not in (
+                GRAPH_QUERY_PROPOSITION_NODE_TYPE,
+                GRAPH_QUERY_QUESTION_NODE_TYPE,
+            ):
+                logger.warning("Discarding node with wrong type: %r", item)
+                continue
+            nodes[node.id] = node
+        edges: List[ConceptualEdge] = []
+        for item in data.get("edges", []):
+            try:
+                edge = ConceptualEdge(**item)
+            except Exception:
+                logger.warning("Discarding unqualified edge: %r", item)
+                continue
+            if edge.type != GRAPH_QUERY_EDGE_TYPE:
+                logger.warning("Discarding edge with wrong type: %r", item)
+                continue
+            edges.append(edge)
+        graph = ConceptualGraph(nodes=nodes, edges=edges)
         logger.info(
             "graph_query_output_parsed",
-            source_node_id=source_id,
             nodes_count=len(graph.nodes),
             edges_count=len(graph.edges),
         )
