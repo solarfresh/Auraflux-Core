@@ -16,6 +16,9 @@ from auraflux_core.canvases.framing.concept.schemas import \
     ConceptFramingAgentConfig
 from auraflux_core.canvases.framing.query.schemas import \
     QueryFramingAgentConfig
+from auraflux_core.canvases.graph.query.agents import GraphQueryAgent
+from auraflux_core.canvases.graph.query.schemas import \
+    GraphQueryAgentConfig
 from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
 from auraflux_core.canvases.inquiry.concept.schemas import \
@@ -115,6 +118,10 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     'ForwardExplorationQueryAgent': AgentImplementation(
         agent_class=ForwardExplorationQueryAgent,
         config_class=ForwardExplorationQueryAgentConfig
+    ),
+    'GraphQueryAgent': AgentImplementation(
+        agent_class=GraphQueryAgent,
+        config_class=GraphQueryAgentConfig
     ),
     # 'OntologyAuditor': AgentImplementation(
     #     agent_class=OntologyAuditor,
