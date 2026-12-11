@@ -89,3 +89,36 @@ def test_final_output_envelope(agent):
         "proposals": [], "termination_reason": "no_framing_items"}
     assert agent.parse_final_output({}, {"raw_items": [_item("a")]}, "") == {
         "proposals": [], "termination_reason": "all_rejected"}
+
+
+def test_config_defaults_and_registry():
+    from auraflux_core.agents import AGENT_REGISTRY
+    from auraflux_core.canvases.exploration.query.schemas import (
+        ForwardExplorationQueryAgentConfig,
+    )
+
+    config = ForwardExplorationQueryAgentConfig(provider="p", model="m")
+    assert config.name == "ForwardExplorationQueryAgent"
+    assert config.max_refine_retries == 1
+    assert config.audit_validation_retries == 1
+    assert list(config.prompt_config.stages) == ["plan", "plan_refinement", "synthesis"]
+    impl = AGENT_REGISTRY["ForwardExplorationQueryAgent"]
+    assert impl.agent_class is ForwardExplorationQueryAgent
+    assert impl.config_class is ForwardExplorationQueryAgentConfig
+
+
+@pytest.mark.parametrize(
+    "verdicts",
+    [
+        [{"item_id": "item-9", "verdict": "qualified"}],  # unknown id
+        [{"item_id": "item-1", "verdict": "qualified"},
+         {"item_id": "item-1", "verdict": "rejected"}],  # duplicate / wrong count
+        [{"item_id": "item-1", "verdict": "maybe"}],  # invalid value
+    ],
+)
+def test_invalid_verdicts_end_run(agent, verdicts):
+    plan_output = agent.merge_refined_plan(
+        {}, {"items": [_item("a")]}, {"verdicts": verdicts},
+        ValidationResult(is_valid=False, reasons=[]),
+    )
+    assert plan_output["kept_framing_items"] == []
