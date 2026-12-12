@@ -11,7 +11,7 @@ ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
     "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
     "BoundaryAgent": (("BoundaryAgent",), "single"),
     "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
-    "SignalProbe": (("SignalProbingQueryAgent",), "single"),
+    "SignalProbe": (("SignalProbingQueryAgent", "GraphQueryAgent"), "forward_graph"),
     "QueryExplore": (
         ("ForwardExplorationQueryAgent", "GraphQueryAgent"),
         "forward_graph",
@@ -28,8 +28,8 @@ def _next_single(state, agents, last_result, required):
 
 def _next_forward_graph(state, agents, last_result, required):
     actors = [step.actor_name for step in state.history]
-    if "ForwardExplorationQueryAgent" not in actors:
-        return "ForwardExplorationQueryAgent"
+    if required[0] not in actors:
+        return required[0]
     if "GraphQueryAgent" in actors:
         return None
     envelope = last_result if isinstance(last_result, dict) else {}
