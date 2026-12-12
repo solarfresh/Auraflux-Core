@@ -54,6 +54,9 @@ class OrchestratorState(BaseModel):
     source_identifier: Optional[str] = None
     current_unit_id: Optional[str] = None
 
+    # Current agent input; routers may replace it when handing off.
+    payload: Dict[str, Any] = Field(default_factory=dict)
+
     # --- Domain Agnostic Result Container ---
     output: Dict[str, Any] = Field(default_factory=dict)
 
