@@ -1,6 +1,8 @@
 from typing import Any, Dict, Optional, Tuple
 
+from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.orchestrators.router import BaseAgentRouter
+from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 from auraflux_core.core.orchestrators.state import OrchestratorState
 
 # action_type -> (required agents in order, flow helper name)
@@ -63,10 +65,6 @@ class GraphRouter(BaseAgentRouter):
     ) -> Optional[str]:
         required, helper = self.spec_for(state.payload.get("action_type"))
         return HELPERS[helper](state, agents, last_result, required)
-
-
-from auraflux_core.core.orchestrators.base import BaseOrchestrator
-from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 
 
 class GraphOrchestrator(BaseOrchestrator):
