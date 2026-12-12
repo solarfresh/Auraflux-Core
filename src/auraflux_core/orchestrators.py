@@ -1,10 +1,7 @@
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Type
 
-from auraflux_core.canvases.forward_graph.query.orchestrators import \
-    GraphOrchestrator
-from auraflux_core.canvases.forward_graph.query.routers import \
-    GraphRouter
+from auraflux_core.canvases.orchestrators import GraphOrchestrator, GraphRouter
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.orchestrators.router import SequentialAgentRouter
 from auraflux_core.core.orchestrators.strategies.dual_layer_strategy import \
