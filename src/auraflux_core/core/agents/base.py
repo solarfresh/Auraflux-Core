@@ -41,6 +41,10 @@ class BaseAgent(ABC):
 
         self.output_parser = OutputParser()
 
+        # Pipeline selection: config.pipeline_name (e.g. "plan_and_execute")
+        # resolves via PipelineRegistry to a pipeline instance. Execution
+        # stage methods (_execute_*) live on the pipeline, not on the agent;
+        # the agent only provides handler hooks (get_plan_context, etc.).
         pipeline_name = getattr(self.config, "pipeline_name", "direct")
         self.pipeline: BaseAgentPipeline = PipelineRegistry.get(pipeline_name)
 

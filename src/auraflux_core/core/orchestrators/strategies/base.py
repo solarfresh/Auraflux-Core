@@ -47,6 +47,10 @@ class OrchestrationStrategy(ABC):
             )
             raise ValueError(f"Actor '{actor_name}' not found in provided context.")
 
+        # NOTE: method_name may come from pipeline steps
+        # (get_execute_pipeline), whose _execute_* methods live on
+        # actor.pipeline, not on the actor itself. Dispatch alignment
+        # for that case is tracked in #76 T02a.
         # Uniformly identify the callable method (Agent.process/audit vs Tool.run)
         # If method_name is 'process' but actor is a Tool, fall back to 'run'
         actual_method = getattr(actor, method_name, None)
