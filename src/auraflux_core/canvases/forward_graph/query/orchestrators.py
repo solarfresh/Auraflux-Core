@@ -1,10 +1,10 @@
 from auraflux_core.canvases.forward_graph.query.routers import \
-    ForwardGraphQueryRouter
+    GraphRouter
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 
 
-class ForwardGraphQueryOrchestrator(BaseOrchestrator):
+class GraphOrchestrator(BaseOrchestrator):
     """
     Connects Forward Exploration to GraphQueryAgent.
 
@@ -14,14 +14,12 @@ class ForwardGraphQueryOrchestrator(BaseOrchestrator):
 
     def __init__(self, config: OrchestratorConfig):
         super().__init__(config=config)
-        missing = [
-            name for name in ForwardGraphQueryRouter.required_agents
-            if name not in self.agents
-        ]
-        if missing:
-            raise ValueError(f"Missing required agents: {', '.join(missing)}")
 
     async def execute(self, payload):
+        required, _ = GraphRouter.spec_for(payload.get("action_type"))
+        missing = [name for name in required if name not in self.agents]
+        if missing:
+            raise ValueError(f"Missing required agents: {', '.join(missing)}")
         self.state.payload = payload
         state = await self.strategy.execute(
             payload=payload, tools=self.tools, agents=self.agents, state=self.state

@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional, Type
 
 from auraflux_core.canvases.forward_graph.query.orchestrators import \
-    ForwardGraphQueryOrchestrator
+    GraphOrchestrator
 from auraflux_core.canvases.forward_graph.query.routers import \
-    ForwardGraphQueryRouter
+    GraphRouter
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.orchestrators.router import SequentialAgentRouter
 from auraflux_core.core.orchestrators.strategies.dual_layer_strategy import \
@@ -36,10 +36,10 @@ ORCHESTRATOR_REGISTRY: Dict[str, OrchestratorImplementation] = {
         router_class=SequentialAgentRouter,
         config_class=OrchestratorConfig
     ),
-    "forward_graph_query": OrchestratorImplementation(
-        orchestrator_class=ForwardGraphQueryOrchestrator,
+    "graph": OrchestratorImplementation(
+        orchestrator_class=GraphOrchestrator,
         strategy_class=DualLayerAgenticStrategy,
-        router_class=ForwardGraphQueryRouter,
+        router_class=GraphRouter,
         config_class=OrchestratorConfig
     )
 }

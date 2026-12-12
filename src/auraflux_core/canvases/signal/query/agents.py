@@ -21,8 +21,16 @@ class SignalProbingQueryAgent(BaseAgent):
             envelope = json.loads(response.content)
         except (TypeError, ValueError):
             logger.warning("signal_probing_unparseable_output")
-            return {"probe": None, "termination_reason": "no_signal"}
+            return {"probe": None, "proposals": [], "termination_reason": "no_signal"}
         probe = envelope.get("probe")
         if not probe or not probe.get("steps"):
-            return {"probe": None, "termination_reason": "no_signal"}
-        return {"probe": probe, "termination_reason": "completed"}
+            return {"probe": None, "proposals": [], "termination_reason": "no_signal"}
+        proposals = [
+            {
+                "type": "hypothesis",
+                "proposition": step.get("action", ""),
+                "extension_question": step.get("observable_signal_and_criterion", ""),
+            }
+            for step in probe["steps"]
+        ]
+        return {"probe": probe, "proposals": proposals, "termination_reason": "completed"}
