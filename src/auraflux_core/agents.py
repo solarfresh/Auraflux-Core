@@ -23,6 +23,9 @@ from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
 from auraflux_core.canvases.inquiry.concept.schemas import \
     ConceptInquiryAgentConfig
+from auraflux_core.canvases.signal.query.agents import SignalProbingQueryAgent
+from auraflux_core.canvases.signal.query.schemas import \
+    SignalProbingQueryAgentConfig
 from auraflux_core.canvases.logic_critique.schemas import \
     LogicCritiqueAgentConfig
 from auraflux_core.core.agents.base import BaseAgent
@@ -122,6 +125,10 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     'GraphQueryAgent': AgentImplementation(
         agent_class=GraphQueryAgent,
         config_class=GraphQueryAgentConfig
+    ),
+    'SignalProbingQueryAgent': AgentImplementation(
+        agent_class=SignalProbingQueryAgent,
+        config_class=SignalProbingQueryAgentConfig
     ),
     # 'OntologyAuditor': AgentImplementation(
     #     agent_class=OntologyAuditor,
