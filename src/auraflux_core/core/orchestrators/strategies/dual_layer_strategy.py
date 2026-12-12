@@ -246,6 +246,7 @@ class DualLayerAgenticStrategy(OrchestrationStrategy):
 
             step_kwargs = {**step_kwargs_raw}
             step_kwargs.setdefault("payload", payload)
+            step_kwargs.setdefault("agent", agents[agent_name])
 
             if self.callback_port:
                 try:
@@ -257,7 +258,7 @@ class DualLayerAgenticStrategy(OrchestrationStrategy):
             last_result = await self.dispatch(
                 state=state,
                 actor_name=agent_name,
-                actors=agents,
+                actors={agent_name: agents[agent_name].pipeline},
                 method_name=method_name,
                 **step_kwargs
             )

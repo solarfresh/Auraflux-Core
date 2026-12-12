@@ -31,8 +31,8 @@ async def test_dual_layer_strategy_full_execution(
         def __init__(self, name: str, pipeline: Any):
             self.name = name
             self.pipeline = pipeline
-            self.step_one = AsyncMock(return_value={"result": "step_one_completed"})
-            self.step_two = AsyncMock(return_value={"result": "step_two_completed"})
+            self.pipeline.step_one = AsyncMock(return_value={"result": "step_one_completed"})
+            self.pipeline.step_two = AsyncMock(return_value={"result": "step_two_completed"})
 
     agent_a = IsolatedMockAgent(name="agent_a", pipeline=dummy_pipeline_for_strategy)
     agents_registry = {"agent_a": agent_a}
@@ -67,8 +67,8 @@ async def test_dual_layer_strategy_full_execution(
     assert step_2.output_data == {"result": "step_two_completed"}
     assert step_2.error is None
 
-    agent_a.step_one.assert_awaited_once()
-    agent_a.step_two.assert_awaited_once()
+    agent_a.pipeline.step_one.assert_awaited_once()
+    agent_a.pipeline.step_two.assert_awaited_once()
 
     events = []
     while not callback_adapter.queue.empty():
@@ -129,8 +129,8 @@ async def test_failed_resume_and_attempt_counting():
     mock_agent.pipeline = MagicMock()
     async def step_one(**kwargs): return "res1"
     async def step_two(**kwargs): return "res2"
-    mock_agent.step_one = step_one
-    mock_agent.step_two = step_two
+    mock_agent.pipeline.step_one = step_one
+    mock_agent.pipeline.step_two = step_two
 
     mock_agent.pipeline.get_execute_pipeline.return_value = [
         {"method_name": "step_one", "kwargs": {}},
@@ -223,7 +223,7 @@ async def test_unserializable_object_fallback():
         async def bad_step(**kwargs):
             return file_handle
 
-        mock_agent.bad_step = bad_step
+        mock_agent.pipeline.bad_step = bad_step
         mock_agent.pipeline.get_execute_pipeline.return_value = [{"method_name": "bad_step", "kwargs": {}}]
 
         strategy = DualLayerAgenticStrategy(router=mock_router, checkpoint_port=mock_checkpoint_port)
@@ -289,6 +289,8 @@ async def test_cursor_binding_and_state_tracking():
         def __init__(self, name: str, pipeline: Any):
             self.name = name
             self.pipeline = pipeline
+            pipeline.step_a = self.step_a
+            pipeline.step_b = self.step_b
 
         async def step_a(self, **kwargs):
             return {"output": "a"}
@@ -371,6 +373,10 @@ async def test_multi_agent_resume_cursor_isolation():
     class MockPipeline:
         def __init__(self, steps: list):
             self.steps = steps
+            self.owner = None
+
+        def __getattr__(self, name):
+            return getattr(self.owner, name)
 
         def get_execute_pipeline(self, **kwargs):
             return self.steps
@@ -379,6 +385,7 @@ async def test_multi_agent_resume_cursor_isolation():
         def __init__(self, name: str, pipeline_steps: list, fail_at_step: int | None = None):
             self.name = name
             self.pipeline = MockPipeline(pipeline_steps)
+            self.pipeline.owner = self
             self.fail_at_step: int | None = fail_at_step
             self.executed_calls = []
 
@@ -451,12 +458,12 @@ async def test_boundary_failure_between_agents():
     agent_a = MagicMock()
     agent_a.pipeline.get_execute_pipeline.return_value = [{"method_name": "step_a1"}]
     async def mock_a1(**kwargs): return "ok_a"
-    agent_a.step_a1 = mock_a1
+    agent_a.pipeline.step_a1 = mock_a1
 
     agent_b = MagicMock()
     agent_b.pipeline.get_execute_pipeline.return_value = [{"method_name": "step_b1"}]
     async def mock_b1(**kwargs): raise RuntimeError("Fail on Agent B start")
-    agent_b.step_b1 = mock_b1
+    agent_b.pipeline.step_b1 = mock_b1
 
     agents = {"agent_a": agent_a, "agent_b": agent_b}
     strategy = DualLayerAgenticStrategy(router=mock_router, checkpoint_port=mock_checkpoint_port)
@@ -492,7 +499,7 @@ async def test_attempt_count_persistence_on_resume():
     agent_a.pipeline.get_execute_pipeline.return_value = [{"method_name": "step_a1"}]
 
     async def fail_step(**kwargs): raise RuntimeError("Still failing")
-    agent_a.step_a1 = fail_step
+    agent_a.pipeline.step_a1 = fail_step
 
     strategy = DualLayerAgenticStrategy(router=mock_router, checkpoint_port=mock_checkpoint_port)
 
@@ -551,6 +558,7 @@ async def test_concurrent_execution_race_condition() -> None:
         def __init__(self):
             self.pipeline = MagicMock()
             self.pipeline.get_execute_pipeline.return_value = [{"method_name": "slow_step", "kwargs": {}}]
+            self.pipeline.slow_step = self.slow_step
 
         async def slow_step(self, **kwargs):
             await asyncio.sleep(0.1)
