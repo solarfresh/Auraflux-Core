@@ -38,6 +38,9 @@ class OrchestrationStrategy(ABC):
         """
         Unified dispatching mechanism to ensure consistent telemetry and error handling.
         """
+        # "agent" is the live agent object pipeline steps need; it is not
+        # JSON-serializable, so exclude it from recorded history/checkpoints.
+        recorded_params = {k: v for k, v in kwargs.items() if k != "agent"}
         actor = actors.get(actor_name)
         if not actor:
             logger.error(
@@ -47,10 +50,6 @@ class OrchestrationStrategy(ABC):
             )
             raise ValueError(f"Actor '{actor_name}' not found in provided context.")
 
-        # NOTE: method_name may come from pipeline steps
-        # (get_execute_pipeline), whose _execute_* methods live on
-        # actor.pipeline, not on the actor itself. Dispatch alignment
-        # for that case is tracked in #76 T02a.
         # Uniformly identify the callable method (Agent.process/audit vs Tool.run)
         # If method_name is 'process' but actor is a Tool, fall back to 'run'
         actual_method = getattr(actor, method_name, None)
@@ -85,7 +84,7 @@ class OrchestrationStrategy(ABC):
             step = ExecutionStep(
                 actor_name=actor_name,
                 method_name=method_name,
-                input_params=kwargs,
+                input_params=recorded_params,
                 output_data=result,
                 token_usage=token_usage,
                 duration_ms=duration_ms
@@ -109,7 +108,7 @@ class OrchestrationStrategy(ABC):
                 duration_ms=round(duration_ms, 2),
                 exc_info=True,
             )
-            state.add_step(ExecutionStep(actor_name=actor_name, method_name=method_name, input_params=kwargs, error=str(e)))
+            state.add_step(ExecutionStep(actor_name=actor_name, method_name=method_name, input_params=recorded_params, error=str(e)))
             raise e
         finally:
             structlog.contextvars.unbind_contextvars("actor_name", "dispatch_method")
