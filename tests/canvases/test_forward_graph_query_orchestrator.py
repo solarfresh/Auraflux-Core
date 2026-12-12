@@ -24,9 +24,11 @@ def test_build_with_required_agents():
     assert orchestrator.agents == agents
 
 
-def test_missing_agent_raises():
+@pytest.mark.asyncio
+async def test_missing_agent_raises():
+    orchestrator = ForwardGraphQueryOrchestrator(config=_config({}))
     with pytest.raises(ValueError, match="Missing required agents"):
-        ForwardGraphQueryOrchestrator(config=_config({}))
+        await orchestrator.execute({"action_type": "QueryExplore"})
 
 
 @pytest.mark.asyncio
