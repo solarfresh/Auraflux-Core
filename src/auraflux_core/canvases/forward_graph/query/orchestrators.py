@@ -1,3 +1,5 @@
+from auraflux_core.canvases.forward_graph.query.routers import \
+    ForwardGraphQueryRouter
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 
@@ -13,32 +15,18 @@ class ForwardGraphQueryOrchestrator(BaseOrchestrator):
     def __init__(self, config: OrchestratorConfig):
         super().__init__(config=config)
         missing = [
-            name
-            for name in ("ForwardExplorationQueryAgent", "GraphQueryAgent")
+            name for name in ForwardGraphQueryRouter.required_agents
             if name not in self.agents
         ]
         if missing:
             raise ValueError(f"Missing required agents: {', '.join(missing)}")
 
     async def execute(self, payload):
-        forward_state = await self.strategy.execute(
-            payload=payload,
-            tools=self.tools,
-            agents={"ForwardExplorationQueryAgent": self.agents["ForwardExplorationQueryAgent"]},
-            state=self.state,
+        self.state.payload = payload
+        state = await self.strategy.execute(
+            payload=payload, tools=self.tools, agents=self.agents, state=self.state
         )
-        envelope = forward_state.metadata.get("last_result") or {}
-        proposals = envelope.get("proposals") or []
-        if envelope.get("termination_reason") != "completed" or not proposals:
+        last_result = state.metadata.get("last_result")
+        if isinstance(last_result, dict) and "termination_reason" in last_result:
             return None
-        graph_payload = {
-            "source_node": payload.get("source_node"),
-            "proposals": proposals,
-        }
-        graph_state = await self.strategy.execute(
-            payload=graph_payload,
-            tools=self.tools,
-            agents={"GraphQueryAgent": self.agents["GraphQueryAgent"]},
-            state=self.state,
-        )
-        return graph_state.metadata.get("last_result")
+        return last_result
