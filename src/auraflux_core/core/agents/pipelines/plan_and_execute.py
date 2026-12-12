@@ -220,6 +220,10 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         """
         Declares the sequence of fine-grained execution steps and their arguments
         for Strategy dispatch, keeping handlers and pipelines completely agnostic of OrchestratorState.
+
+        The method_name values are methods on this pipeline (signature
+        includes the agent), not on the agent itself; dispatch must
+        resolve them against agent.pipeline. See #76 T02a.
         """
         return [
             {"method_name": "_execute_planning_stage", "kwargs": {"payload": payload}},
