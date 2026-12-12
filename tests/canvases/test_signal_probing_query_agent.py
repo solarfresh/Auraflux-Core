@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from auraflux_core.canvases.signal.query.agents import SignalProbingQueryAgent
-from auraflux_core.canvases.signal.query.schemas import SignalProbingQueryAgentConfig
+from auraflux_core.canvases.probe.agents import SignalProbingQueryAgent
+from auraflux_core.canvases.probe.schemas import SignalProbingQueryAgentConfig
 
 
 def _agent(content):

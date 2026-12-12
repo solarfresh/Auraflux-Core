@@ -2,7 +2,7 @@ from typing import Any, Dict, Literal
 
 from pydantic import Field, NonNegativeInt
 
-from auraflux_core.canvases.exploration.query.constants import (
+from auraflux_core.canvases.exploration.constants import (
     FORWARD_EXPLORATION_QUERY_PLAN_REFINE_TEMPLATE,
     FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE,
     FORWARD_EXPLORATION_QUERY_SYNTHESIS_TEMPLATE,

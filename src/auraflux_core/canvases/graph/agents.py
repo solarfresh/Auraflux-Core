@@ -2,7 +2,7 @@ import json
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from auraflux_core.canvases.graph.query.constants import (
+from auraflux_core.canvases.graph.constants import (
     GRAPH_QUERY_EDGE_TYPE, GRAPH_QUERY_PROPOSITION_NODE_TYPE,
     GRAPH_QUERY_QUESTION_NODE_TYPE)
 from auraflux_core.canvases.pipelines import CanvasPlanAndExecuteHandler

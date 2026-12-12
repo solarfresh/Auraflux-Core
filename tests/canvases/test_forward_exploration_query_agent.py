@@ -9,7 +9,7 @@ were rejected.
 
 import pytest
 
-from auraflux_core.canvases.exploration.query.agents import (
+from auraflux_core.canvases.exploration.agents import (
     ForwardExplorationQueryAgent,
 )
 from auraflux_core.core.schemas.pipelines import ValidationResult
@@ -93,7 +93,7 @@ def test_final_output_envelope(agent):
 
 def test_config_defaults_and_registry():
     from auraflux_core.agents import AGENT_REGISTRY
-    from auraflux_core.canvases.exploration.query.schemas import (
+    from auraflux_core.canvases.exploration.schemas import (
         ForwardExplorationQueryAgentConfig,
     )
 

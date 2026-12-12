@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import Field, NonNegativeInt
 
-from auraflux_core.canvases.graph.query.constants import (
+from auraflux_core.canvases.graph.constants import (
     GRAPH_QUERY_OUTPUT_SCHEMA, GRAPH_QUERY_PLAN_REFINE_TEMPLATE,
     GRAPH_QUERY_PLAN_TEMPLATE, GRAPH_QUERY_SYSTEM_PROMPT_EN)
 from auraflux_core.core.schemas.agents import AgentConfig

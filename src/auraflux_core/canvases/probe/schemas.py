@@ -2,7 +2,7 @@ from typing import Any, Dict, Literal
 
 from pydantic import Field, NonNegativeInt
 
-from auraflux_core.canvases.signal.query.constants import (
+from auraflux_core.canvases.probe.constants import (
     SIGNAL_PROBING_QUERY_SYSTEM_PROMPT_EN, SIGNAL_PROBING_QUERY_TEMPLATE)
 from auraflux_core.core.schemas.agents import AgentConfig
 from auraflux_core.core.schemas.messages import (OutputFormat, PromptConfig,

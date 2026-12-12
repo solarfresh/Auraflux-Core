@@ -6,9 +6,9 @@ from auraflux_core.alignment.objective_claim.agents import ObjectiveClaimAgent
 from auraflux_core.alignment.threshold_claim.agents import ThresholdClaimAgent
 from auraflux_core.canvases.agents import KnowledgeArchitect
 from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
-from auraflux_core.canvases.exploration.query.agents import \
+from auraflux_core.canvases.exploration.agents import \
     ForwardExplorationQueryAgent
-from auraflux_core.canvases.exploration.query.schemas import \
+from auraflux_core.canvases.exploration.schemas import \
     ForwardExplorationQueryAgentConfig
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
@@ -16,15 +16,15 @@ from auraflux_core.canvases.framing.concept.schemas import \
     ConceptFramingAgentConfig
 from auraflux_core.canvases.framing.query.schemas import \
     QueryFramingAgentConfig
-from auraflux_core.canvases.graph.query.agents import GraphQueryAgent
-from auraflux_core.canvases.graph.query.schemas import \
+from auraflux_core.canvases.graph.agents import GraphQueryAgent
+from auraflux_core.canvases.graph.schemas import \
     GraphQueryAgentConfig
 from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
 from auraflux_core.canvases.inquiry.concept.schemas import \
     ConceptInquiryAgentConfig
-from auraflux_core.canvases.signal.query.agents import SignalProbingQueryAgent
-from auraflux_core.canvases.signal.query.schemas import \
+from auraflux_core.canvases.probe.agents import SignalProbingQueryAgent
+from auraflux_core.canvases.probe.schemas import \
     SignalProbingQueryAgentConfig
 from auraflux_core.canvases.logic_critique.schemas import \
     LogicCritiqueAgentConfig
