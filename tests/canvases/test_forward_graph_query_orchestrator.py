@@ -30,19 +30,14 @@ def test_missing_agent_raises():
 
 
 @pytest.mark.asyncio
-async def test_execute_transfers_proposals_to_graph():
+async def test_execute_returns_graph_result():
     from unittest.mock import AsyncMock
     orchestrator = ForwardGraphQueryOrchestrator(config=_config(
         {"ForwardExplorationQueryAgent": MagicMock(), "GraphQueryAgent": MagicMock()}))
-    forward_state = MagicMock()
-    forward_state.metadata = {"last_result": {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}}
-    graph_state = MagicMock()
-    graph_state.metadata = {"last_result": {"nodes": [], "edges": []}}
-    orchestrator.strategy.execute = AsyncMock(side_effect=[forward_state, graph_state])
-    result = await orchestrator.execute({"source_node": {"id": "q1"}})
-    assert result == {"nodes": [], "edges": []}
-    graph_payload = orchestrator.strategy.execute.call_args_list[1].kwargs["payload"]
-    assert graph_payload["proposals"] == [{"proposition": "p"}]
+    state = MagicMock()
+    state.metadata = {"last_result": {"nodes": [], "edges": []}}
+    orchestrator.strategy.execute = AsyncMock(return_value=state)
+    assert await orchestrator.execute({"source_node": {}}) == {"nodes": [], "edges": []}
 
 
 @pytest.mark.asyncio
@@ -50,19 +45,30 @@ async def test_execute_non_completed_returns_none():
     from unittest.mock import AsyncMock
     orchestrator = ForwardGraphQueryOrchestrator(config=_config(
         {"ForwardExplorationQueryAgent": MagicMock(), "GraphQueryAgent": MagicMock()}))
-    forward_state = MagicMock()
-    forward_state.metadata = {"last_result": {"proposals": [], "termination_reason": "all_rejected"}}
-    orchestrator.strategy.execute = AsyncMock(return_value=forward_state)
+    state = MagicMock()
+    state.metadata = {"last_result": {"proposals": [], "termination_reason": "all_rejected"}}
+    orchestrator.strategy.execute = AsyncMock(return_value=state)
     assert await orchestrator.execute({"source_node": {}}) is None
-    assert orchestrator.strategy.execute.call_count == 1
 
 
-@pytest.mark.asyncio
-async def test_execute_completed_empty_proposals_returns_none():
-    from unittest.mock import AsyncMock
-    orchestrator = ForwardGraphQueryOrchestrator(config=_config(
-        {"ForwardExplorationQueryAgent": MagicMock(), "GraphQueryAgent": MagicMock()}))
-    forward_state = MagicMock()
-    forward_state.metadata = {"last_result": {"proposals": [], "termination_reason": "completed"}}
-    orchestrator.strategy.execute = AsyncMock(return_value=forward_state)
-    assert await orchestrator.execute({"source_node": {}}) is None
+def test_router_transfers_proposals_via_state_payload():
+    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
+    router = ForwardGraphQueryRouter()
+    state = OrchestratorState()
+    state.payload = {"source_node": {"id": "q1"}, "context": []}
+    agents = {"ForwardExplorationQueryAgent": MagicMock(), "GraphQueryAgent": MagicMock()}
+    assert router.get_next_agent(state, agents) == "ForwardExplorationQueryAgent"
+    state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
+    envelope = {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}
+    assert router.get_next_agent(state, agents, envelope) == "GraphQueryAgent"
+    assert state.payload == {"source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
+
+
+def test_router_stops_on_empty_proposals():
+    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
+    router = ForwardGraphQueryRouter()
+    state = OrchestratorState()
+    state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
+    assert router.get_next_agent(state, {}, {"proposals": [], "termination_reason": "completed"}) is None
