@@ -331,6 +331,8 @@ class DualLayerAgenticStrategy(OrchestrationStrategy):
 
             try:
                 while cursor.macro_iteration < MAX_ORCHESTRATION_ITERATIONS:
+                    if state.payload:
+                        payload = state.payload
                     agent_name, execution_steps = await self._resolve_agent_and_pipeline(
                         state, agents, payload, last_result, cursor
                     )

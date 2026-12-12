@@ -71,3 +71,12 @@ async def test_base_orchestrator_run_success(mock_orchestrator_config):
 
     assert orchestrator.state.status == OrchestratorStatus.COMPLETED
 
+
+
+def test_state_payload_defaults_to_empty_dict():
+    from auraflux_core.core.orchestrators.state import OrchestratorState
+    state = OrchestratorState()
+    assert state.payload == {}
+    state.payload = {"source_node": {"id": "q1"}}
+    restored = OrchestratorState.load_checkpoint(state.dump_checkpoint())
+    assert restored.payload == {"source_node": {"id": "q1"}}
