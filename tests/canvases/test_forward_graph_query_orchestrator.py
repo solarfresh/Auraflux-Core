@@ -54,9 +54,9 @@ async def test_execute_non_completed_returns_none():
 
 
 def test_router_transfers_proposals_via_state_payload():
-    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
-    router = ForwardGraphQueryRouter()
+    router = GraphRouter()
     state = OrchestratorState()
     state.payload = {"source_node": {"id": "q1"}, "context": []}
     agents = {"ForwardExplorationQueryAgent": MagicMock(), "GraphQueryAgent": MagicMock()}
@@ -68,9 +68,9 @@ def test_router_transfers_proposals_via_state_payload():
 
 
 def test_router_stops_on_empty_proposals():
-    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
-    router = ForwardGraphQueryRouter()
+    router = GraphRouter()
     state = OrchestratorState()
     state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
     assert router.get_next_agent(state, {}, {"proposals": [], "termination_reason": "completed"}) is None
@@ -80,9 +80,9 @@ def test_router_stops_on_empty_proposals():
     "termination_reason", ["no_proposals", "no_framing_items", "all_rejected"]
 )
 def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
-    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
-    router = ForwardGraphQueryRouter()
+    router = GraphRouter()
     state = OrchestratorState()
     state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": termination_reason}
@@ -90,9 +90,9 @@ def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
 
 
 def test_router_stops_after_graph():
-    from auraflux_core.canvases.forward_graph.query.routers import ForwardGraphQueryRouter
+    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
-    router = ForwardGraphQueryRouter()
+    router = GraphRouter()
     state = OrchestratorState()
     for actor in ("ForwardExplorationQueryAgent", "GraphQueryAgent"):
         state.history.append(ExecutionStep(actor_name=actor, method_name="step", input_params={}))

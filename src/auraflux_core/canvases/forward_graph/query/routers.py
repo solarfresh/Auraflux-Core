@@ -45,7 +45,7 @@ def _next_forward_graph(state, agents, last_result, required):
 HELPERS = {"single": _next_single, "forward_graph": _next_forward_graph}
 
 
-class ForwardGraphQueryRouter(BaseAgentRouter):
+class GraphRouter(BaseAgentRouter):
     """Business router: judge action_type via spec table + flow helpers."""
 
     required_agents: Tuple[str, ...] = ACTION_SPECS[DEFAULT_ACTION][0]
