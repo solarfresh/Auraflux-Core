@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 import pytest
 
 def test_router_transfers_proposals_via_state_payload():
-    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
+    from auraflux_core.canvases.orchestrators import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
     router = GraphRouter()
     state = OrchestratorState()
@@ -17,7 +17,7 @@ def test_router_transfers_proposals_via_state_payload():
 
 
 def test_router_stops_on_empty_proposals():
-    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
+    from auraflux_core.canvases.orchestrators import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
     router = GraphRouter()
     state = OrchestratorState()
@@ -29,7 +29,7 @@ def test_router_stops_on_empty_proposals():
     "termination_reason", ["no_proposals", "no_framing_items", "all_rejected"]
 )
 def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
-    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
+    from auraflux_core.canvases.orchestrators import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
     router = GraphRouter()
     state = OrchestratorState()
@@ -39,7 +39,7 @@ def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
 
 
 def test_router_stops_after_graph():
-    from auraflux_core.canvases.forward_graph.query.routers import GraphRouter
+    from auraflux_core.canvases.orchestrators import GraphRouter
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
     router = GraphRouter()
     state = OrchestratorState()

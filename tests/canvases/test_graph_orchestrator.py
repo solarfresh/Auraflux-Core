@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from auraflux_core.canvases.forward_graph.query.orchestrators import \
+from auraflux_core.canvases.orchestrators import \
     GraphOrchestrator
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 from auraflux_core.orchestrators import ORCHESTRATOR_REGISTRY
