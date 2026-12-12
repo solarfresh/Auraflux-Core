@@ -4,7 +4,7 @@ from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
 
 
-class ForwardGraphQueryOrchestrator(BaseOrchestrator):
+class GraphOrchestrator(BaseOrchestrator):
     """
     Connects Forward Exploration to GraphQueryAgent.
 
