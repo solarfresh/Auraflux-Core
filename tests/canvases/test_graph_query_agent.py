@@ -2,8 +2,8 @@
 import json
 import pytest
 from auraflux_core.agents import AGENT_REGISTRY
-from auraflux_core.canvases.graph.query.agents import GraphQueryAgent
-from auraflux_core.canvases.graph.query.schemas import GraphQueryAgentConfig
+from auraflux_core.canvases.graph.agents import GraphQueryAgent
+from auraflux_core.canvases.graph.schemas import GraphQueryAgentConfig
 from auraflux_core.core.schemas.pipelines import ValidationResult
 
 @pytest.fixture
