@@ -10,9 +10,9 @@ from auraflux_core.core.schemas.messages import (OutputFormat, PromptConfig,
                                                  StageSpec, SystemPromptSpec)
 
 
-class GraphQueryAgentConfig(AgentConfig):
-    """Configuration for GraphQueryAgent (Graph Architect & Validator)."""
-    name: str = 'GraphQueryAgent'
+class GraphAgentConfig(AgentConfig):
+    """Configuration for GraphAgent (Graph Architect & Validator)."""
+    name: str = 'GraphAgent'
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'plan_and_execute'
     prompt_config: PromptConfig = Field(

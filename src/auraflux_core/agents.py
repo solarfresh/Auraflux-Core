@@ -16,9 +16,9 @@ from auraflux_core.canvases.framing.concept.schemas import \
     ConceptFramingAgentConfig
 from auraflux_core.canvases.framing.query.schemas import \
     QueryFramingAgentConfig
-from auraflux_core.canvases.graph.agents import GraphQueryAgent
+from auraflux_core.canvases.graph.agents import GraphAgent
 from auraflux_core.canvases.graph.schemas import \
-    GraphQueryAgentConfig
+    GraphAgentConfig
 from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
 from auraflux_core.canvases.inquiry.concept.schemas import \
@@ -122,9 +122,9 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
         agent_class=ForwardExplorationQueryAgent,
         config_class=ForwardExplorationQueryAgentConfig
     ),
-    'GraphQueryAgent': AgentImplementation(
-        agent_class=GraphQueryAgent,
-        config_class=GraphQueryAgentConfig
+    'GraphAgent': AgentImplementation(
+        agent_class=GraphAgent,
+        config_class=GraphAgentConfig
     ),
     'SignalProbingQueryAgent': AgentImplementation(
         agent_class=SignalProbingQueryAgent,
