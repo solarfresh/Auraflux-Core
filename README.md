@@ -1,44 +1,38 @@
 # Auraflux Core
 
-`auraflux_core` is the agent engine for Auraflux. It gives agents a persistent,
-explicit structure to reason over — a mesh of propositions, questions,
-boundaries, and events — instead of re-judging from scratch on every turn.
-Domain experts discuss and confirm that structure; agents act inside it, with
-each judgment traceable to its basis and verification.
+`auraflux_core` is the agent engine for Auraflux: a model-agnostic framework
+for building multi-agent systems where judgments stay traceable to their
+basis. It provides the shared machinery — agents, clients, tools,
+orchestration, retrieval — and the domain subsystems built on top of it.
 
 ## Key Features
 
-* **Canvas agents**: dedicated agents that grow the structure —
-  exploration with blind self-audit (`ForwardExplorationQueryAgent`,
-  `ConceptExploreAgent`), observable-signal probes (`SignalProbingQueryAgent`
-  behind QueryProbe/ConceptProbe), and graph landing with ontology
-  validation (`GraphAgent`).
-* **GraphOrchestrator**: one entry point (`graph`) dispatching user actions
-  (QueryExplore, QueryProbe, ConceptExplore, ConceptProbe, and legacy
-  single-agent actions) through a business router that owns ordering,
-  termination splits, and payload handoff.
-* **Node types**: QUERY, CONCEPT, EVENT, and BOUNDARY have defined usage today;
-  further types are confirmed and implemented one by one. Node type assignment
-  is the Graph agent's job — generation agents stay node-type unaware in their
-  output.
 * **Unified LLM orchestration**: multiple providers through a centralized
   `ClientManager`, model-agnostic agent configs, queue-based dispatching for
   Celery-style workers.
 * **Extensible base architecture**: `BaseAgent`, `BaseTool`, and handler
-  pipelines (direct, plan-and-execute) for custom agents.
+  pipelines (direct, plan-and-execute) for custom agents, registered through
+  agent/orchestrator registries the engine resolves by name.
+* **Orchestration**: strategies dispatch agent steps with state, history, and
+  checkpointing, so multi-agent flows can be controlled, resumed, and traced.
+* **Retrieval (RAG)**: chunking, embedding, filtering, and retrieval
+  components for grounding agents in documents.
+* **Alignment**: mental-model and claim subsystems for checking statements
+  against thresholds and objectives.
+* **Canvases**: agents that grow an explicit structure of propositions,
+  questions, boundaries, and events — exploration with blind self-audit,
+  observable-signal probes, and graph landing with ontology validation,
+  dispatched by user action through `GraphOrchestrator`.
 
 ## Architecture
 
 | Module | Description |
 | :--- | :--- |
-| `canvases/exploration` | Exploration agents: framing, blind audit, proposals. |
-| `canvases/probe` | Probe agents: steps with observable signals and criteria. |
-| `canvases/graph` | Graph landing and ontology validation. |
-| `canvases/orchestrators.py` | GraphOrchestrator and GraphRouter action dispatch. |
-| `core` | Agents, clients, schemas, tools, pipelines, orchestrator base. |
-| `alignment` | Alignment subsystem (mental model, claims). |
-| `rag` | Retrieval-augmented generation utilities. |
-| `engine.py` | Engine entry points and registries. |
+| `core` | Agents, clients, configs, embeddings, messages, orchestrators, parsers, protocols, schemas, tools. |
+| `engine.py` | `AurafluxEngine` entry point and registries. |
+| `rag` | Chunkers, processors, retrievers, filters, and RAG agents/tools. |
+| `alignment` | Mental model, objective/threshold claims, alignment orchestrators. |
+| `canvases` | Exploration, probe, and graph agents plus action orchestration. |
 
 ## Setup
 
@@ -55,5 +49,4 @@ pip install -e .
 python -m pytest tests/ -o addopts=''
 ```
 
-Tests live under `tests/`, split by scope (for example
-`tests/canvases/agents/` per agent, `tests/canvases/test_graph_router.py`).
+Tests live under `tests/`, split by scope.
