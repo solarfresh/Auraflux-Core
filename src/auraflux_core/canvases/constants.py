@@ -29,3 +29,15 @@ SHARED_SAFETY_CONSTRAINTS_EN = (
     "- Strictly Prohibit LaTeX: Do NOT output backslashes, dollar signs, or mathematical escape sequences.\n"
     "- Plain Text Standard: All labels and attributes must use plain text and standard punctuation only."
 )
+
+NODE_SPEC_EN = (
+    "### Node Types:\n"
+    "- [EVENT]: Specific occurrences, actions, interactions, or observed phenomena.\n"
+    "- [OUTCOME]: Final results or proven hypotheses.\n"
+    "- [BOUNDARY]: Constraints, limitations, or scope.\n"
+    "- [ENTITY]: Subjects, instruments, agents, or tools.\n"
+    "- [RESOURCE]: External evidence items or documents.\n"
+    "- [CONCEPT]: Propositions, hypotheses, or directions temporarily held in thinking.\n"
+    "- [INSIGHT]: Synthesis from analysis or reflection.\n"
+    "- [QUERY]: Research gap or unanswered need-to-know.\n"
+)

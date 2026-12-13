@@ -1,7 +1,7 @@
 from typing import Any, Dict
 
 from auraflux_core.canvases.constants import (
-    SHARED_SAFETY_CONSTRAINTS_EN, get_json_output_format_en)
+    NODE_SPEC_EN, SHARED_SAFETY_CONSTRAINTS_EN, get_json_output_format_en)
 from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeType
 
 # Uniform mapping: propositions land as CONCEPT, extension questions as QUERY,
@@ -65,19 +65,20 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
 }
 
 GRAPH_QUERY_SYSTEM_PROMPT_EN = (
-    "You are a senior graph architect (GraphQueryAgent) responsible for landing "
+    "You are a senior graph architect responsible for landing "
     "exploration results onto the canvas graph and validating their structure.\n"
     "Map propositions to CONCEPT nodes, verification steps may land as EVENT nodes (not mandatory), and following "
     "extension questions to QUERY nodes, connected with REF or TRIGGERS edges. "
     "Do not split node types by inference, hypothesis, or claim.\n"
     "Node label is a short memorable title; content is the full description. "
     "Provide rationale for every node, and label, evidence and rationale for every edge.\n"
-    "Reply in the language of the input query. Output JSON only.\n\n"
+    "Reply in the language of the input. Output JSON only.\n\n"
+    f"{NODE_SPEC_EN}"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
 GRAPH_QUERY_PLAN_TEMPLATE = (
-    "Source query node: {source_node}\n"
+    "Source node: {source_node}\n"
     "Exploration proposals: {proposals}\n\n"
     "Land each proposal onto the graph:\n"
     "1. Map the proposition to a CONCEPT node: short memorable label as title, full proposition as content, plus rationale.\n"
@@ -88,7 +89,7 @@ GRAPH_QUERY_PLAN_TEMPLATE = (
 )
 
 GRAPH_QUERY_PLAN_REFINE_TEMPLATE = (
-    "Source query node: {source_node}\n"
+    "Source node: {source_node}\n"
     "Previous plan output: {plan_output}\n"
     "Validation warnings: {validation_warnings}\n\n"
     "Fix the nodes and edges so validation passes: proposition nodes are CONCEPT, "
