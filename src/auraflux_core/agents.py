@@ -9,6 +9,7 @@ from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
 from auraflux_core.canvases.exploration.agents import \
     ForwardExplorationQueryAgent
 from auraflux_core.canvases.exploration.schemas import \
+    ConceptExploreAgentConfig,
     ForwardExplorationQueryAgentConfig
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
@@ -117,6 +118,10 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     'LogicCritiqueAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
         config_class=LogicCritiqueAgentConfig
+    ),
+    'ConceptExploreAgent': AgentImplementation(
+        agent_class=ForwardExplorationQueryAgent,
+        config_class=ConceptExploreAgentConfig
     ),
     'ForwardExplorationQueryAgent': AgentImplementation(
         agent_class=ForwardExplorationQueryAgent,
