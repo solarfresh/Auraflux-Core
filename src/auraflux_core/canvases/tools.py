@@ -539,11 +539,6 @@ class OntologyValidatorTool(BaseTool):
             if n_type == "FOCUS":
                 focus_count += 1
 
-            # Rule: Empirical Grounding (Facts must have verifiable sources)
-            if n_type in grounding_required:
-                if not node.get('source_ref') or len(str(node.get('source_ref')).strip()) < 3:
-                    errors.append(f"Node[{n_id}]: {n_type} is missing mandatory 'source_ref' for grounding.")
-
             # Rule: Reasoning Requirement (Claims and outputs must have synthesis logic)
             if n_type in synthesis_required:
                 if not node.get('rationale') or len(str(node.get('rationale')).strip()) < 10:

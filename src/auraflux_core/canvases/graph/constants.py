@@ -9,6 +9,8 @@ from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeTyp
 GRAPH_QUERY_PROPOSITION_NODE_TYPE = ConceptualNodeType.CONCEPT
 GRAPH_QUERY_QUESTION_NODE_TYPE = ConceptualNodeType.QUERY
 GRAPH_QUERY_EDGE_TYPE = ConceptualEdgeType.REF
+GRAPH_QUERY_EVENT_NODE_TYPE = ConceptualNodeType.EVENT
+GRAPH_QUERY_TRIGGERS_EDGE_TYPE = ConceptualEdgeType.TRIGGERS
 
 GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
     "type": "object",
@@ -29,6 +31,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
                         "enum": [
                             GRAPH_QUERY_PROPOSITION_NODE_TYPE.value,
                             GRAPH_QUERY_QUESTION_NODE_TYPE.value,
+                            GRAPH_QUERY_EVENT_NODE_TYPE.value,
                         ],
                     },
                     "content": {"type": "string"},
@@ -48,7 +51,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
                     "target": {"type": "string"},
                     "type": {
                         "type": "string",
-                        "enum": [GRAPH_QUERY_EDGE_TYPE.value],
+                        "enum": [GRAPH_QUERY_EDGE_TYPE.value, GRAPH_QUERY_TRIGGERS_EDGE_TYPE.value],
                     },
                     "label": {"type": "string", "minLength": 1},
                     "evidence": {"type": "string", "minLength": 1},
@@ -64,8 +67,8 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
 GRAPH_QUERY_SYSTEM_PROMPT_EN = (
     "You are a senior graph architect (GraphQueryAgent) responsible for landing "
     "exploration results onto the canvas graph and validating their structure.\n"
-    "Map every proposition uniformly to a CONCEPT node and its following "
-    "extension question to a QUERY node, connected with REF edges. "
+    "Map propositions to CONCEPT nodes, verification steps may land as EVENT nodes (not mandatory), and following "
+    "extension questions to QUERY nodes, connected with REF or TRIGGERS edges. "
     "Do not split node types by inference, hypothesis, or claim.\n"
     "Node label is a short memorable title; content is the full description. "
     "Provide rationale for every node, and label, evidence and rationale for every edge.\n"
