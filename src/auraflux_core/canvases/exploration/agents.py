@@ -46,6 +46,11 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
         items = self._framing_items(plan_output)
         if len(items) == 0:
             return ValidationResult(is_valid=True, reasons=[])
+        audit_attempts = plan_output.get("audit_attempts", 0)
+        audit_retries = getattr(self.config, "audit_validation_retries", 1)
+        if plan_output.get("audit_error") and audit_attempts > audit_retries:
+            # Retry budget exhausted; end as audit_failed.
+            return ValidationResult(is_valid=True, reasons=[])
         return ValidationResult(
             is_valid=False,
             reasons=["Please audit the generated framing items to determine which ones are paraphrases of the original query."],
@@ -62,6 +67,7 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
             "query": payload.get("target", payload.get("query", "")),
             "target": payload.get("target", payload.get("query", "")),
             "items": self._audit_items(self._framing_items(plan_output)),
+            "audit_feedback": plan_output.get("audit_error", ""),
         }
 
     def merge_refined_plan(
@@ -85,9 +91,18 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
             or set(verdict_by_id) != expected_ids
             or not set(verdict_by_id.values()) <= {"qualified", "rejected"}
         ):
-            # Silent for now, warning logged; retry/error later (D22)
-            logger.warning("Audit verdicts invalid, ending run: %r", verdicts)
-            return {"kept_framing_items": [], "raw_items": items}
+            logger.warning("Audit verdicts invalid, will retry if budget remains: %r", verdicts)
+            return {
+                "items": items,
+                "kept_framing_items": [],
+                "raw_items": items,
+                "audit_attempts": current_plan.get("audit_attempts", 0) + 1,
+                "audit_error": (
+                    "Previous audit output was invalid: return exactly one verdict per item, "
+                    "using the given item_id values, with verdict 'qualified' or 'rejected' only. "
+                    "Do not add, remove, duplicate, or rewrite items."
+                ),
+            }
         kept_items = [
             item for i, item in enumerate(items)
             if verdict_by_id[f"item-{i + 1}"] == "qualified"
@@ -150,6 +165,8 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
                 proposals = []
             reason = "completed" if proposals else "no_proposals"
             return {"proposals": proposals, "termination_reason": reason}
+        if plan_output.get("audit_error"):
+            return {"proposals": [], "termination_reason": "audit_failed"}
         if not plan_output.get("raw_items", self._framing_items(plan_output)):
             return {"proposals": [], "termination_reason": "no_framing_items"}
         return {"proposals": [], "termination_reason": "all_rejected"}

@@ -36,7 +36,8 @@ FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE = (
 FORWARD_EXPLORATION_QUERY_PLAN_REFINE_TEMPLATE = (
     "You are a senior forward exploration knowledge architect performing self-audit.\n"
     "Target Query: {query}\n"
-    "Items to Audit: {items}\n\n"
+    "Items to Audit: {items}\n"
+    "Audit Feedback: {audit_feedback}\n\n"
     "### Instructions (Stage 2: Self-Comparison & Paraphrase Audit):\n"
     "1. Judge each item independently against the target query only, to determine if its sub_question is merely a paraphrase (synonym substitution, reordering without shifting focus or boundaries).\n"
     "2. Return exactly one verdict per input item, using the item_id given: 'rejected' if it is just a paraphrase, 'qualified' if it adds substantive new perspectives/dimensions. Do not add, remove, or rewrite items. Return verdicts only, with no reasoning.\n\n"
@@ -93,7 +94,8 @@ CONCEPT_EXPLORE_PLAN_TEMPLATE = (
 
 CONCEPT_EXPLORE_PLAN_REFINE_TEMPLATE = (
     "Target Proposition: {target}\n"
-    "Items to Audit: {items}\n\n"
+    "Items to Audit: {items}\n"
+    "Audit Feedback: {audit_feedback}\n\n"
     "Judge each item: rejected if merely paraphrasing the proposition, qualified if adding substantive dimension. "
     "Return verdicts only.\n"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"

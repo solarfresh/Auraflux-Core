@@ -105,6 +105,7 @@ class ForwardExplorationQueryAgentConfig(AgentConfig):
                     template_variables={
                         "query": "The target query.",
                         "items": "Framing items to audit, each with item_id and sub_question.",
+                        "audit_feedback": "Correction guidance when a previous audit output was invalid.",
                     },
                     output_format=OutputFormat.JSON,
                     output_schema=PLAN_REFINE_OUTPUT_SCHEMA,
@@ -122,7 +123,7 @@ class ForwardExplorationQueryAgentConfig(AgentConfig):
             },
         )
     )
-    max_refine_retries: int = Field(default=1, ge=0)
+    max_refine_retries: int = Field(default=2, ge=0)
     audit_validation_retries: int = Field(default=1, ge=0)
     max_tokens: NonNegativeInt = 32768
     temperature: float = 0.0
@@ -168,7 +169,7 @@ class ConceptExploreAgentConfig(AgentConfig):
                 ),
                 'plan_refinement': StageSpec(
                     templates={'default': CONCEPT_EXPLORE_PLAN_REFINE_TEMPLATE},
-                    template_variables={"target": "The target proposition.", "items": "Items to audit."},
+                    template_variables={"target": "The target proposition.", "items": "Items to audit.", "audit_feedback": "Correction guidance when a previous audit output was invalid."},
                     output_format=OutputFormat.JSON,
                     output_schema=PLAN_REFINE_OUTPUT_SCHEMA,
                 ),
@@ -181,7 +182,7 @@ class ConceptExploreAgentConfig(AgentConfig):
             },
         )
     )
-    max_refine_retries: int = Field(default=1, ge=0)
+    max_refine_retries: int = Field(default=2, ge=0)
     audit_validation_retries: int = Field(default=1, ge=0)
     max_tokens: NonNegativeInt = 32768
     temperature: float = 0.0
