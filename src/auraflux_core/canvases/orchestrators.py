@@ -13,7 +13,7 @@ ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
     "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
     "BoundaryAgent": (("BoundaryAgent",), "single"),
     "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
-    "SignalProbe": (("SignalProbingQueryAgent", "GraphQueryAgent"), "forward_graph"),
+    "QueryProbe": (("SignalProbingQueryAgent", "GraphQueryAgent"), "forward_graph"),
     "QueryExplore": (
         ("ForwardExplorationQueryAgent", "GraphQueryAgent"),
         "forward_graph",

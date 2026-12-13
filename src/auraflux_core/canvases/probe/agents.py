@@ -13,7 +13,7 @@ class SignalProbingQueryAgent(BaseAgent):
     async def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         message = self.format_stage_message(
             "probe",
-            query=payload.get("query", ""),
+            target=payload.get("target", payload.get("query", "")),
             context=payload.get("context", payload.get("neighbor_context", "")),
         )
         response = await self.generate([message])
@@ -21,10 +21,10 @@ class SignalProbingQueryAgent(BaseAgent):
             envelope = json.loads(response.content)
         except (TypeError, ValueError):
             logger.warning("signal_probing_unparseable_output")
-            return {"probe": None, "proposals": [], "termination_reason": "no_signal"}
-        probe = envelope.get("probe")
+            return {"result": None, "proposals": [], "termination_reason": "no_signal"}
+        probe = envelope.get("result")
         if not probe or not probe.get("steps"):
-            return {"probe": None, "proposals": [], "termination_reason": "no_signal"}
+            return {"result": None, "proposals": [], "termination_reason": "no_signal"}
         proposals = [
             {
                 "type": "hypothesis",
@@ -33,4 +33,4 @@ class SignalProbingQueryAgent(BaseAgent):
             }
             for step in probe["steps"]
         ]
-        return {"probe": probe, "proposals": proposals, "termination_reason": "completed"}
+        return {"result": probe, "proposals": proposals, "termination_reason": "completed"}
