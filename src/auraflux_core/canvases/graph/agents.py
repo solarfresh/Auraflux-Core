@@ -3,8 +3,8 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from auraflux_core.canvases.graph.constants import (
-    GRAPH_QUERY_EDGE_TYPE, GRAPH_QUERY_PROPOSITION_NODE_TYPE,
-    GRAPH_QUERY_QUESTION_NODE_TYPE)
+    GRAPH_EDGE_TYPE, GRAPH_PROPOSITION_NODE_TYPE,
+    GRAPH_QUESTION_NODE_TYPE)
 from auraflux_core.canvases.pipelines import CanvasPlanAndExecuteHandler
 from auraflux_core.canvases.schemas import (ConceptualEdge, ConceptualGraph,
                                             ConceptualNode)
@@ -88,8 +88,8 @@ class GraphQueryAgent(BaseAgent, CanvasPlanAndExecuteHandler):
                 logger.warning("Discarding unqualified node: %r", item)
                 continue
             if node.type not in (
-                GRAPH_QUERY_PROPOSITION_NODE_TYPE,
-                GRAPH_QUERY_QUESTION_NODE_TYPE,
+                GRAPH_PROPOSITION_NODE_TYPE,
+                GRAPH_QUESTION_NODE_TYPE,
             ):
                 logger.warning("Discarding node with wrong type: %r", item)
                 continue
@@ -101,7 +101,7 @@ class GraphQueryAgent(BaseAgent, CanvasPlanAndExecuteHandler):
             except Exception:
                 logger.warning("Discarding unqualified edge: %r", item)
                 continue
-            if edge.type != GRAPH_QUERY_EDGE_TYPE:
+            if edge.type != GRAPH_EDGE_TYPE:
                 logger.warning("Discarding edge with wrong type: %r", item)
                 continue
             edges.append(edge)
