@@ -99,7 +99,7 @@ def test_config_defaults_and_registry():
 
     config = ForwardExplorationQueryAgentConfig(provider="p", model="m")
     assert config.name == "ForwardExplorationQueryAgent"
-    assert config.max_refine_retries == 1
+    assert config.max_refine_retries == 2
     assert config.audit_validation_retries == 1
     assert list(config.prompt_config.stages) == ["plan", "plan_refinement", "synthesis"]
     impl = AGENT_REGISTRY["ForwardExplorationQueryAgent"]
@@ -122,3 +122,37 @@ def test_invalid_verdicts_end_run(agent, verdicts):
         ValidationResult(is_valid=False, reasons=[]),
     )
     assert plan_output["kept_framing_items"] == []
+
+
+@pytest.mark.asyncio
+async def test_invalid_verdicts_retry_with_feedback_then_succeed(agent):
+    invalid = agent.merge_refined_plan(
+        {}, {"items": [_item("a")]}, {"verdicts": []},
+        ValidationResult(is_valid=False, reasons=[]),
+    )
+    assert invalid["audit_attempts"] == 1
+    assert "exactly one verdict" in invalid["audit_error"]
+    validation = await agent.inspect_plan_output({}, invalid)
+    assert validation.is_valid is False
+    context = agent.get_plan_refinement_context({}, invalid, validation)
+    assert "exactly one verdict" in context["audit_feedback"]
+    retried = agent.merge_refined_plan(
+        {}, invalid, {"verdicts": [{"item_id": "item-1", "verdict": "qualified"}]},
+        validation,
+    )
+    assert len(retried["kept_framing_items"]) == 1
+    assert agent.should_bypass_synthesis({}, retried, []) is False
+
+
+@pytest.mark.asyncio
+async def test_invalid_verdicts_exhaust_retry_as_audit_failed(agent):
+    plan = {"items": [_item("a")]}
+    for _ in range(2):
+        plan = agent.merge_refined_plan(
+            {}, plan, {"verdicts": []},
+            ValidationResult(is_valid=False, reasons=[]),
+        )
+    validation = await agent.inspect_plan_output({}, plan)
+    assert validation.is_valid is True
+    assert agent.parse_final_output({}, plan, "") == {
+        "proposals": [], "termination_reason": "audit_failed"}
