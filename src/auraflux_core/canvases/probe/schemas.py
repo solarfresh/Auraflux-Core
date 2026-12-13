@@ -12,9 +12,9 @@ from auraflux_core.core.schemas.messages import (OutputFormat, PromptConfig,
 PROBE_OUTPUT_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["probe", "termination_reason"],
+    "required": ["result", "termination_reason"],
     "properties": {
-        "probe": {
+        "result": {
             "type": ["object", "null"],
             "additionalProperties": False,
             "required": ["probe_goal_summary", "steps"],
@@ -60,7 +60,7 @@ class SignalProbingQueryAgentConfig(AgentConfig):
                 'probe': StageSpec(
                     templates={'default': SIGNAL_PROBING_QUERY_TEMPLATE},
                     template_variables={
-                        "query": "The target query to probe.",
+                        "target": "The target query to probe.",
                         "context": "Read-only neighborhood context descriptions.",
                     },
                     output_format=OutputFormat.JSON,
@@ -87,7 +87,7 @@ class ConceptProbeAgentConfig(AgentConfig):
                 'probe': StageSpec(
                     templates={'default': CONCEPT_PROBE_TEMPLATE},
                     template_variables={
-                        "query": "The target proposition to verify.",
+                        "target": "The target proposition to verify.",
                         "context": "Read-only neighborhood context descriptions.",
                     },
                     output_format=OutputFormat.JSON,

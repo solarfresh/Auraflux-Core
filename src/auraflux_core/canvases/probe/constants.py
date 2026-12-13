@@ -9,17 +9,17 @@ SIGNAL_PROBING_QUERY_SYSTEM_PROMPT_EN = (
 
 SIGNAL_PROBING_QUERY_TEMPLATE = (
     "You are a senior signal probing knowledge architect.\n"
-    "Target Query: {query}\n"
+    "Target Query: {target}\n"
     "Read-Only Neighborhood Context: {context}\n\n"
     "### Instructions:\n"
     "1. Focus solely on the single target query. Use the neighborhood context only as reference for what is already known; do not modify or restate it.\n"
     "2. Work backward from the query to observable signals: design at most 1 probing scenario with at most 3 steps, returned in order. The scenario must stand on its own even if the target query is hidden.\n"
     "3. Each step contains: prerequisite, action, observable_signal_and_criterion (judged independently per step, never accumulated or compared across steps), and an optional control_boundary.\n"
-    "4. Do not attach extension questions. If no reasonable observable signal can be formed, return probe as null.\n"
-    "5. Output strictly in JSON format containing 'probe' and 'termination_reason'.\n\n"
+    "4. Do not attach extension questions. If no reasonable observable signal can be formed, return result as null.\n"
+    "5. Output strictly in JSON format containing 'result' and 'termination_reason'.\n\n"
     "### Expected JSON Output Format:\n"
     "{{\n"
-    '  "probe": {{\n'
+    '  "result": {{\n'
     '    "probe_goal_summary": "what this scenario probes",\n'
     '    "steps": [\n'
     "      {{\n"
@@ -45,17 +45,17 @@ CONCEPT_PROBE_SYSTEM_PROMPT_EN = (
 
 CONCEPT_PROBE_TEMPLATE = (
     "You are a senior concept probing knowledge architect.\n"
-    "Target Proposition: {query}\n"
+    "Target Proposition: {target}\n"
     "Read-Only Neighborhood Context: {context}\n\n"
     "### Instructions:\n"
     "1. Focus solely on the single target proposition. Use the neighborhood context only as reference; do not modify or restate it.\n"
     "2. Design at most 1 verification scenario with at most 3 steps, returned in order. Do not jump to a conclusion or outcome before steps are executed.\n"
     "3. Each step contains: prerequisite (including resource-checking directions), action, observable_signal_and_criterion (judged independently per step), and an optional control_boundary.\n"
-    "4. Do not attach extension questions. If no reasonable verification step can be formed, return probe as null.\n"
-    "5. Output strictly in JSON format containing 'probe' and 'termination_reason'.\n\n"
+    "4. Do not attach extension questions. If no reasonable verification step can be formed, return result as null.\n"
+    "5. Output strictly in JSON format containing 'result' and 'termination_reason'.\n\n"
     "### Expected JSON Output Format:\n"
     "{{\n"
-    '  "probe": {{\n'
+    '  "result": {{\n'
     '    "probe_goal_summary": "what this scenario verifies",\n'
     '    "steps": [\n'
     "      {{\n"
