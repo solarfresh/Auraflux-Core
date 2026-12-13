@@ -75,3 +75,36 @@ FORWARD_EXPLORATION_QUERY_SYNTHESIS_TEMPLATE = (
     "}}\n\n"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
+
+CONCEPT_EXPLORE_SYSTEM_PROMPT_EN = (
+    "You are a senior concept exploration knowledge architect specializing in questioning a target proposition.\n"
+    "Classify questions as deepening (5 Whys), questioning/refuting, or probing/supporting.\n"
+    "Reply in the language of the input. Output JSON only.\n"
+    f"{SHARED_SAFETY_CONSTRAINTS_EN}"
+)
+
+CONCEPT_EXPLORE_PLAN_TEMPLATE = (
+    "Target Proposition: {target}\n"
+    "Read-Only Neighborhood Context: {context}\n\n"
+    "Propose at most 2 perspectives with sub-questions that deepen, question, or support the proposition. "
+    "Each item adds a substantive dimension, not a paraphrase. Output JSON with items array.\n"
+    f"{SHARED_SAFETY_CONSTRAINTS_EN}"
+)
+
+CONCEPT_EXPLORE_PLAN_REFINE_TEMPLATE = (
+    "Target Proposition: {target}\n"
+    "Items to Audit: {items}\n\n"
+    "Judge each item: rejected if merely paraphrasing the proposition, qualified if adding substantive dimension. "
+    "Return verdicts only.\n"
+    f"{SHARED_SAFETY_CONSTRAINTS_EN}"
+)
+
+CONCEPT_EXPLORE_SYNTHESIS_TEMPLATE = (
+    "Target Proposition: {target}\n"
+    "Kept Items: {kept_framing_items}\n"
+    "Read-Only Neighborhood Context: {context}\n\n"
+    "Produce at most 2 proposals. Each has type (deepening/questioning/supporting), proposition direction, "
+    "and extension_question. Questioning path states the question first; scope change states boundary first; "
+    "same-layer revision states revised proposition directly. Output JSON with proposals array.\n"
+    f"{SHARED_SAFETY_CONSTRAINTS_EN}"
+)
