@@ -19,7 +19,8 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
 
     def get_plan_context(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         return {
-            "query": payload.get("query", ""),
+            "query": payload.get("target", payload.get("query", "")),
+            "target": payload.get("target", payload.get("query", "")),
             "context": payload.get("context", payload.get("neighbor_context", "")),
         }
 
@@ -58,7 +59,8 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
         validation_result: ValidationResult,
     ) -> Optional[Dict[str, Any]]:
         return {
-            "query": payload.get("query", ""),
+            "query": payload.get("target", payload.get("query", "")),
+            "target": payload.get("target", payload.get("query", "")),
             "items": self._audit_items(self._framing_items(plan_output)),
         }
 
@@ -128,7 +130,8 @@ class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
         tool_results: List[Message]
     ) -> Dict[str, Any]:
         return {
-            "query": payload.get("query", ""),
+            "query": payload.get("target", payload.get("query", "")),
+            "target": payload.get("target", payload.get("query", "")),
             "kept_framing_items": plan_output.get("kept_framing_items", []),
             "context": payload.get("context", payload.get("neighbor_context", "")),
         }
