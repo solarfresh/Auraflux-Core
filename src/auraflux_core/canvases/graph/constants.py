@@ -6,11 +6,8 @@ from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeTyp
 
 # Uniform mapping: propositions land as CONCEPT, extension questions as QUERY,
 # connected with REF edges. LINK is reserved and may be removed later.
-GRAPH_PROPOSITION_NODE_TYPE = ConceptualNodeType.CONCEPT
-GRAPH_QUESTION_NODE_TYPE = ConceptualNodeType.QUERY
-GRAPH_EDGE_TYPE = ConceptualEdgeType.REF
-GRAPH_EVENT_NODE_TYPE = ConceptualNodeType.EVENT
-GRAPH_TRIGGERS_EDGE_TYPE = ConceptualEdgeType.TRIGGERS
+GRAPH_NODE_TYPES = [ConceptualNodeType.CONCEPT, ConceptualNodeType.QUERY, ConceptualNodeType.EVENT]
+GRAPH_EDGE_TYPES = [ConceptualEdgeType.REF, ConceptualEdgeType.TRIGGERS]
 
 GRAPH_OUTPUT_SCHEMA: Dict[str, Any] = {
     "type": "object",
@@ -28,11 +25,7 @@ GRAPH_OUTPUT_SCHEMA: Dict[str, Any] = {
                     "label": {"type": "string", "minLength": 1},
                     "type": {
                         "type": "string",
-                        "enum": [
-                            GRAPH_PROPOSITION_NODE_TYPE.value,
-                            GRAPH_QUESTION_NODE_TYPE.value,
-                            GRAPH_EVENT_NODE_TYPE.value,
-                        ],
+"enum": [node_type.value for node_type in GRAPH_NODE_TYPES],
                     },
                     "content": {"type": "string"},
                     "rationale": {"type": "string"},
@@ -51,7 +44,7 @@ GRAPH_OUTPUT_SCHEMA: Dict[str, Any] = {
                     "target": {"type": "string"},
                     "type": {
                         "type": "string",
-                        "enum": [GRAPH_EDGE_TYPE.value, GRAPH_TRIGGERS_EDGE_TYPE.value],
+                        "enum": [edge_type.value for edge_type in GRAPH_EDGE_TYPES],
                     },
                     "label": {"type": "string", "minLength": 1},
                     "evidence": {"type": "string", "minLength": 1},
