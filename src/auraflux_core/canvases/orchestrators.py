@@ -13,9 +13,9 @@ ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
     "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
     "BoundaryAgent": (("BoundaryAgent",), "single"),
     "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
-    "QueryProbe": (("SignalProbingQueryAgent", "GraphQueryAgent"), "forward_graph"),
+    "QueryProbe": (("SignalProbingQueryAgent", "GraphAgent"), "forward_graph"),
     "QueryExplore": (
-        ("ForwardExplorationQueryAgent", "GraphQueryAgent"),
+        ("ForwardExplorationQueryAgent", "GraphAgent"),
         "forward_graph",
     ),
 }
@@ -32,7 +32,7 @@ def _next_forward_graph(state, agents, last_result, required):
     actors = [step.actor_name for step in state.history]
     if required[0] not in actors:
         return required[0]
-    if "GraphQueryAgent" in actors:
+    if "GraphAgent" in actors:
         return None
     envelope = last_result if isinstance(last_result, dict) else {}
     proposals = envelope.get("proposals") or []
@@ -42,7 +42,7 @@ def _next_forward_graph(state, agents, last_result, required):
         "source_node": state.payload.get("source_node"),
         "proposals": proposals,
     }
-    return "GraphQueryAgent"
+    return "GraphAgent"
 
 
 HELPERS = {"single": _next_single, "forward_graph": _next_forward_graph}
@@ -69,7 +69,7 @@ class GraphRouter(BaseAgentRouter):
 
 class GraphOrchestrator(BaseOrchestrator):
     """
-    Connects Forward Exploration to GraphQueryAgent.
+    Connects Forward Exploration to GraphAgent.
 
     TODO: agents are built by the caller and injected via config for now;
     revisit the agents/orchestrators association when more agents are added.

@@ -1,14 +1,14 @@
-"""Tests for GraphQueryAgent landing and per-item filtering (#74)."""
+"""Tests for GraphAgent landing and per-item filtering (#74)."""
 import json
 import pytest
 from auraflux_core.agents import AGENT_REGISTRY
-from auraflux_core.canvases.graph.agents import GraphQueryAgent
-from auraflux_core.canvases.graph.schemas import GraphQueryAgentConfig
+from auraflux_core.canvases.graph.agents import GraphAgent
+from auraflux_core.canvases.graph.schemas import GraphAgentConfig
 from auraflux_core.core.schemas.pipelines import ValidationResult
 
 @pytest.fixture
 def agent(mock_agent_config, mock_client_manager):
-    return GraphQueryAgent(config=mock_agent_config, client_manager=mock_client_manager)
+    return GraphAgent(config=mock_agent_config, client_manager=mock_client_manager)
 
 def _node(id, type="CONCEPT"):
     return {"id": id, "label": f"title-{id}", "type": type,
@@ -19,14 +19,14 @@ def _edge(source="c1", target="q1", type="REF"):
             "label": "link", "evidence": "ev", "rationale": "why"}
 
 def test_config_defaults():
-    config = GraphQueryAgentConfig(provider="p", model="m")
+    config = GraphAgentConfig(provider="p", model="m")
     assert config.max_refine_retries == 2
     assert config.pipeline_name == "plan_and_execute"
 
 def test_registry():
-    entry = AGENT_REGISTRY["GraphQueryAgent"]
-    assert entry.agent_class is GraphQueryAgent
-    assert entry.config_class is GraphQueryAgentConfig
+    entry = AGENT_REGISTRY["GraphAgent"]
+    assert entry.agent_class is GraphAgent
+    assert entry.config_class is GraphAgentConfig
 
 def test_plan_context(agent):
     payload = {"source_node": {"id": "s1"}, "proposals": [{"proposition": "p"}]}

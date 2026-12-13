@@ -16,7 +16,7 @@ from auraflux_core.core.schemas.pipelines import ValidationResult
 logger = get_logger(__name__)
 
 
-class GraphQueryAgent(BaseAgent, CanvasPlanAndExecuteHandler):
+class GraphAgent(BaseAgent, CanvasPlanAndExecuteHandler):
     """Graph Architect & Validator: lands exploration proposals on the graph.
 
     Mapping is deterministic code (proposition -> CONCEPT, extension
