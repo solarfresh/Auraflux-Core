@@ -6,13 +6,13 @@ from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeTyp
 
 # Uniform mapping: propositions land as CONCEPT, extension questions as QUERY,
 # connected with REF edges. LINK is reserved and may be removed later.
-GRAPH_QUERY_PROPOSITION_NODE_TYPE = ConceptualNodeType.CONCEPT
-GRAPH_QUERY_QUESTION_NODE_TYPE = ConceptualNodeType.QUERY
-GRAPH_QUERY_EDGE_TYPE = ConceptualEdgeType.REF
-GRAPH_QUERY_EVENT_NODE_TYPE = ConceptualNodeType.EVENT
-GRAPH_QUERY_TRIGGERS_EDGE_TYPE = ConceptualEdgeType.TRIGGERS
+GRAPH_PROPOSITION_NODE_TYPE = ConceptualNodeType.CONCEPT
+GRAPH_QUESTION_NODE_TYPE = ConceptualNodeType.QUERY
+GRAPH_EDGE_TYPE = ConceptualEdgeType.REF
+GRAPH_EVENT_NODE_TYPE = ConceptualNodeType.EVENT
+GRAPH_TRIGGERS_EDGE_TYPE = ConceptualEdgeType.TRIGGERS
 
-GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
+GRAPH_OUTPUT_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": ["nodes", "edges"],
@@ -29,9 +29,9 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
                     "type": {
                         "type": "string",
                         "enum": [
-                            GRAPH_QUERY_PROPOSITION_NODE_TYPE.value,
-                            GRAPH_QUERY_QUESTION_NODE_TYPE.value,
-                            GRAPH_QUERY_EVENT_NODE_TYPE.value,
+                            GRAPH_PROPOSITION_NODE_TYPE.value,
+                            GRAPH_QUESTION_NODE_TYPE.value,
+                            GRAPH_EVENT_NODE_TYPE.value,
                         ],
                     },
                     "content": {"type": "string"},
@@ -51,7 +51,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
                     "target": {"type": "string"},
                     "type": {
                         "type": "string",
-                        "enum": [GRAPH_QUERY_EDGE_TYPE.value, GRAPH_QUERY_TRIGGERS_EDGE_TYPE.value],
+                        "enum": [GRAPH_EDGE_TYPE.value, GRAPH_TRIGGERS_EDGE_TYPE.value],
                     },
                     "label": {"type": "string", "minLength": 1},
                     "evidence": {"type": "string", "minLength": 1},
@@ -64,7 +64,7 @@ GRAPH_QUERY_OUTPUT_SCHEMA: Dict[str, Any] = {
     },
 }
 
-GRAPH_QUERY_SYSTEM_PROMPT_EN = (
+GRAPH_SYSTEM_PROMPT_EN = (
     "You are a senior graph architect responsible for landing "
     "exploration results onto the canvas graph and validating their structure.\n"
     "Map propositions to CONCEPT nodes, verification steps may land as EVENT nodes (not mandatory), and following "
@@ -77,7 +77,7 @@ GRAPH_QUERY_SYSTEM_PROMPT_EN = (
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
-GRAPH_QUERY_PLAN_TEMPLATE = (
+GRAPH_PLAN_TEMPLATE = (
     "Source node: {source_node}\n"
     "Exploration proposals: {proposals}\n\n"
     "Land each proposal onto the graph:\n"
@@ -88,7 +88,7 @@ GRAPH_QUERY_PLAN_TEMPLATE = (
     f"{get_json_output_format_en(content_placeholder='Full proposition or question description', rationale_placeholder='Why this node is created')}"
 )
 
-GRAPH_QUERY_PLAN_REFINE_TEMPLATE = (
+GRAPH_PLAN_REFINE_TEMPLATE = (
     "Source node: {source_node}\n"
     "Previous plan output: {plan_output}\n"
     "Validation warnings: {validation_warnings}\n\n"
