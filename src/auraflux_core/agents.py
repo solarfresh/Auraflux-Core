@@ -8,9 +8,8 @@ from auraflux_core.canvases.agents import KnowledgeArchitect
 from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
 from auraflux_core.canvases.exploration.agents import \
     ForwardExplorationQueryAgent
-from auraflux_core.canvases.exploration.schemas import \
-    ConceptExploreAgentConfig,
-    ForwardExplorationQueryAgentConfig
+from auraflux_core.canvases.exploration.schemas import (
+    ConceptExploreAgentConfig, ForwardExplorationQueryAgentConfig)
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
 from auraflux_core.canvases.framing.concept.schemas import \
