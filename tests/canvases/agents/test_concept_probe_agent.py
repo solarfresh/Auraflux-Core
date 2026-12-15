@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from auraflux_core.canvases.orchestrators import GraphRouter
-from auraflux_core.canvases.probe.agents import SignalProbingQueryAgent
+from auraflux_core.canvases.probe.agents import QueryProbeAgent
 
 
 def _agent(content):
-    agent = SignalProbingQueryAgent.__new__(SignalProbingQueryAgent)
+    agent = QueryProbeAgent.__new__(QueryProbeAgent)
     agent.format_stage_message = MagicMock(return_value=MagicMock())
     response = MagicMock()
     response.content = content

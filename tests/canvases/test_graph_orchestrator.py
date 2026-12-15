@@ -19,7 +19,7 @@ def test_registry_contains_graph():
 
 
 def test_build_with_required_agents():
-    agents = {"ForwardExplorationQueryAgent": MagicMock(), "GraphAgent": MagicMock()}
+    agents = {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}
     orchestrator = GraphOrchestrator(config=_config(agents))
     assert orchestrator.agents == agents
 
@@ -35,7 +35,7 @@ async def test_missing_agent_raises():
 async def test_execute_returns_graph_result():
     from unittest.mock import AsyncMock
     orchestrator = GraphOrchestrator(config=_config(
-        {"ForwardExplorationQueryAgent": MagicMock(), "GraphAgent": MagicMock()}))
+        {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}))
     state = MagicMock()
     state.metadata = {"last_result": {"nodes": [], "edges": []}}
     orchestrator.strategy.execute = AsyncMock(return_value=state)
@@ -46,7 +46,7 @@ async def test_execute_returns_graph_result():
 async def test_execute_non_completed_returns_none():
     from unittest.mock import AsyncMock
     orchestrator = GraphOrchestrator(config=_config(
-        {"ForwardExplorationQueryAgent": MagicMock(), "GraphAgent": MagicMock()}))
+        {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}))
     state = MagicMock()
     state.metadata = {"last_result": {"proposals": [], "termination_reason": "all_rejected"}}
     orchestrator.strategy.execute = AsyncMock(return_value=state)

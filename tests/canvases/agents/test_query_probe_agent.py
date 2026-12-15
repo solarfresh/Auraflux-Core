@@ -3,12 +3,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from auraflux_core.canvases.probe.agents import SignalProbingQueryAgent
-from auraflux_core.canvases.probe.schemas import SignalProbingQueryAgentConfig
+from auraflux_core.canvases.probe.agents import QueryProbeAgent
+from auraflux_core.canvases.probe.schemas import QueryProbeAgentConfig
 
 
 def _agent(content):
-    agent = SignalProbingQueryAgent.__new__(SignalProbingQueryAgent)
+    agent = QueryProbeAgent.__new__(QueryProbeAgent)
     agent.format_stage_message = MagicMock(return_value=MagicMock())
     response = MagicMock()
     response.content = content
@@ -53,6 +53,6 @@ async def test_unparseable_output_returns_no_signal():
 
 def test_registry_and_direct_config():
     from auraflux_core.agents import AGENT_REGISTRY
-    assert "SignalProbingQueryAgent" in AGENT_REGISTRY
-    config = SignalProbingQueryAgentConfig(provider="x", model="y")
+    assert "QueryProbeAgent" in AGENT_REGISTRY
+    config = QueryProbeAgentConfig(provider="x", model="y")
     assert config.pipeline_name == "direct"

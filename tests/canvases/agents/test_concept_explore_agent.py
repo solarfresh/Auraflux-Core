@@ -1,11 +1,11 @@
 import json
 
-from auraflux_core.canvases.exploration.agents import ForwardExplorationQueryAgent
+from auraflux_core.canvases.exploration.agents import QueryExploreAgent
 from auraflux_core.canvases.orchestrators import GraphRouter
 
 
 def _agent():
-    return ForwardExplorationQueryAgent.__new__(ForwardExplorationQueryAgent)
+    return QueryExploreAgent.__new__(QueryExploreAgent)
 
 
 def test_happy_path_classified_proposals():

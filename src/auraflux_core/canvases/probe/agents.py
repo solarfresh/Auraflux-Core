@@ -7,7 +7,7 @@ from auraflux_core.core.configs.logging_config import get_logger
 logger = get_logger(__name__)
 
 
-class SignalProbingQueryAgent(BaseAgent):
+class QueryProbeAgent(BaseAgent):
     """Signal Probing: backward from a query to observable signals (direct)."""
 
     async def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:

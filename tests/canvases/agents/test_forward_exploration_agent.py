@@ -10,14 +10,14 @@ were rejected.
 import pytest
 
 from auraflux_core.canvases.exploration.agents import (
-    ForwardExplorationQueryAgent,
+    QueryExploreAgent,
 )
 from auraflux_core.core.schemas.pipelines import ValidationResult
 
 
 @pytest.fixture
 def agent(mock_agent_config, mock_client_manager):
-    return ForwardExplorationQueryAgent(
+    return QueryExploreAgent(
         config=mock_agent_config, client_manager=mock_client_manager
     )
 
@@ -94,17 +94,17 @@ def test_final_output_envelope(agent):
 def test_config_defaults_and_registry():
     from auraflux_core.agents import AGENT_REGISTRY
     from auraflux_core.canvases.exploration.schemas import (
-        ForwardExplorationQueryAgentConfig,
+        QueryExploreAgentConfig,
     )
 
-    config = ForwardExplorationQueryAgentConfig(provider="p", model="m")
-    assert config.name == "ForwardExplorationQueryAgent"
+    config = QueryExploreAgentConfig(provider="p", model="m")
+    assert config.name == "QueryExploreAgent"
     assert config.max_refine_retries == 2
     assert config.audit_validation_retries == 1
     assert list(config.prompt_config.stages) == ["plan", "plan_refinement", "synthesis"]
-    impl = AGENT_REGISTRY["ForwardExplorationQueryAgent"]
-    assert impl.agent_class is ForwardExplorationQueryAgent
-    assert impl.config_class is ForwardExplorationQueryAgentConfig
+    impl = AGENT_REGISTRY["QueryExploreAgent"]
+    assert impl.agent_class is QueryExploreAgent
+    assert impl.config_class is QueryExploreAgentConfig
 
 
 @pytest.mark.parametrize(
