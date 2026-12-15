@@ -225,12 +225,11 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         includes the agent), not on the agent itself; dispatch must
         resolve them against agent.pipeline. See #76 T02a.
         """
+        # Single step: stage chaining (plan -> validation -> tools ->
+        # synthesis) needs previous results, which step declarations
+        # cannot express; _execute_pipeline performs the chaining.
         return [
-            {"method_name": "_execute_planning_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_pre_execution_validation_loop", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_tool_workflow_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_synthesis_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_verify_post_synthesis_boundary", "kwargs": {"payload": payload}}
+            {"method_name": "_execute_pipeline", "kwargs": {"payload": payload}}
         ]
 
     async def _execute_pipeline(self, agent: "BaseAgent", payload: Dict[str, Any]) -> Any:

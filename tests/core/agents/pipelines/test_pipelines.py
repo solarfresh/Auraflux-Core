@@ -248,15 +248,9 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
 
     # Validate step count and structure
     assert isinstance(steps, list)
-    assert len(steps) == 5
+    assert len(steps) == 1
 
-    expected_methods = [
-        "_execute_planning_stage",
-        "_execute_pre_execution_validation_loop",
-        "_execute_tool_workflow_stage",
-        "_execute_synthesis_stage",
-        "_verify_post_synthesis_boundary",
-    ]
+    expected_methods = ["_execute_pipeline"]
 
     for index, step in enumerate(steps):
         assert isinstance(step, dict)
@@ -264,3 +258,26 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
         assert "kwargs" in step
         assert step["method_name"] == expected_methods[index]
         assert step["kwargs"] == {"payload": payload}
+
+
+def test_plan_and_execute_declared_steps_are_dispatchable():
+    """Declared steps must be callable with only agent+payload kwargs.
+
+    Regression: stage declarations omitted required arguments such as
+    initial_plan, so strategy dispatch raised TypeError at runtime.
+    """
+    import inspect
+
+    pipeline = PlanAndExecutePipeline()
+    steps = pipeline.get_execute_pipeline(payload={"source_node": {}})
+    assert steps
+    for step in steps:
+        method = getattr(pipeline, step["method_name"])
+        params = inspect.signature(method).parameters
+        required = [
+            name for name, param in params.items()
+            if param.default is inspect.Parameter.empty
+            and param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD, param.KEYWORD_ONLY)
+        ]
+        provided = set(step["kwargs"]) | {"agent"}
+        assert set(required) <= provided, step["method_name"]
