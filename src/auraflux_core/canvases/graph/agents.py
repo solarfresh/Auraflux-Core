@@ -44,6 +44,21 @@ class GraphAgent(BaseAgent, CanvasPlanAndExecuteHandler):
             "validation_warnings": validation_result.reasons,
         }
 
+    async def inspect_plan_output(
+        self, payload: Dict[str, Any], plan_output: Dict[str, Any]
+    ) -> ValidationResult:
+        # The source node already exists on the canvas and must not be
+        # re-output; inject it into the validation copy only, so edges
+        # pointing at its id are not orphaned and the LLM has no reason
+        # to duplicate it into nodes.
+        source_node = payload.get("source_node") or {}
+        source_id = source_node.get("id")
+        nodes = list(plan_output.get("nodes", []))
+        if source_id and all(n.get("id") != source_id for n in nodes if isinstance(n, dict)):
+            nodes = [dict(source_node), *nodes]
+            plan_output = {**plan_output, "nodes": nodes}
+        return await super().inspect_plan_output(payload, plan_output)
+
     async def execute_tool_workflow(
         self, payload: Dict[str, Any], plan_output: Dict[str, Any]
     ) -> List[Message]:
@@ -79,7 +94,10 @@ class GraphAgent(BaseAgent, CanvasPlanAndExecuteHandler):
                     data = parsed
             except ValueError:
                 logger.warning("Refined output is not valid JSON: %r", raw_llm_output)
-        nodes: Dict[str, ConceptualNode] = {}
+        source_node = payload.get("source_node") or {}
+        source_id = source_node.get("id")
+        candidates: Dict[str, ConceptualNode] = {}
+        remap: Dict[str, str] = {}
         for item in data.get("nodes", []):
             try:
                 node = ConceptualNode(**item)
@@ -89,6 +107,25 @@ class GraphAgent(BaseAgent, CanvasPlanAndExecuteHandler):
             if node.type not in GRAPH_NODE_TYPES:
                 logger.warning("Discarding node with wrong type: %r", item)
                 continue
+            if source_id and node.id == source_id:
+                logger.warning("Discarding re-output source node: %r", item)
+                continue
+            if source_id and source_node.get("label") and node.label == source_node.get("label") \
+                    and node.content == source_node.get("content") \
+                    and node.type.value == source_node.get("type"):
+                # LLM duplicated the existing source node under a new id.
+                logger.warning("Discarding duplicated source node: %r", item)
+                remap[node.id] = source_id
+                continue
+            candidates[node.id] = node
+        nodes: Dict[str, ConceptualNode] = {}
+        for node in candidates.values():
+            if node.anchor_id:
+                anchor_id = remap.get(node.anchor_id, node.anchor_id)
+                if anchor_id == node.id or (anchor_id != source_id and anchor_id not in candidates):
+                    logger.warning("Discarding node with invalid anchor_id: %r", node)
+                    continue
+                node.anchor_id = anchor_id
             nodes[node.id] = node
         edges: List[ConceptualEdge] = []
         for item in data.get("edges", []):
@@ -99,6 +136,12 @@ class GraphAgent(BaseAgent, CanvasPlanAndExecuteHandler):
                 continue
             if edge.type not in GRAPH_EDGE_TYPES:
                 logger.warning("Discarding edge with wrong type: %r", item)
+                continue
+            edge.source = remap.get(edge.source, edge.source)
+            edge.target = remap.get(edge.target, edge.target)
+            endpoints = set(nodes) | ({source_id} if source_id else set())
+            if source_id and (edge.source not in endpoints or edge.target not in endpoints):
+                logger.warning("Discarding orphaned edge: %r", item)
                 continue
             edges.append(edge)
         graph = ConceptualGraph(nodes=nodes, edges=edges)
