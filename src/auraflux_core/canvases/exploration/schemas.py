@@ -80,9 +80,9 @@ SYNTHESIS_OUTPUT_SCHEMA: Dict[str, Any] = {
 }
 
 
-class ForwardExplorationQueryAgentConfig(AgentConfig):
-    """Configuration for ForwardExplorationQueryAgent."""
-    name: str = 'ForwardExplorationQueryAgent'
+class QueryExploreAgentConfig(AgentConfig):
+    """Configuration for QueryExploreAgent."""
+    name: str = 'QueryExploreAgent'
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'plan_and_execute'
     prompt_config: PromptConfig = Field(
@@ -153,7 +153,7 @@ CONCEPT_SYNTHESIS_OUTPUT_SCHEMA: Dict[str, Any] = {
 
 
 class ConceptExploreAgentConfig(AgentConfig):
-    """Configuration for ConceptExplore, sharing ForwardExplorationQueryAgent."""
+    """Configuration for ConceptExplore, sharing QueryExploreAgent."""
     name: str = 'ConceptExploreAgent'
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'plan_and_execute'

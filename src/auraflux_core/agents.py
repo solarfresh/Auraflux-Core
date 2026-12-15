@@ -7,9 +7,9 @@ from auraflux_core.alignment.threshold_claim.agents import ThresholdClaimAgent
 from auraflux_core.canvases.agents import KnowledgeArchitect
 from auraflux_core.canvases.boundary.schemas import BoundaryAgentConfig
 from auraflux_core.canvases.exploration.agents import \
-    ForwardExplorationQueryAgent
+    QueryExploreAgent
 from auraflux_core.canvases.exploration.schemas import (
-    ConceptExploreAgentConfig, ForwardExplorationQueryAgentConfig)
+    ConceptExploreAgentConfig, QueryExploreAgentConfig)
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
 from auraflux_core.canvases.framing.concept.schemas import \
@@ -23,9 +23,9 @@ from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
 from auraflux_core.canvases.inquiry.concept.schemas import \
     ConceptInquiryAgentConfig
-from auraflux_core.canvases.probe.agents import SignalProbingQueryAgent
+from auraflux_core.canvases.probe.agents import QueryProbeAgent
 from auraflux_core.canvases.probe.schemas import (
-    ConceptProbeAgentConfig, SignalProbingQueryAgentConfig)
+    ConceptProbeAgentConfig, QueryProbeAgentConfig)
 from auraflux_core.canvases.logic_critique.schemas import \
     LogicCritiqueAgentConfig
 from auraflux_core.core.agents.base import BaseAgent
@@ -119,23 +119,23 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
         config_class=LogicCritiqueAgentConfig
     ),
     'ConceptExploreAgent': AgentImplementation(
-        agent_class=ForwardExplorationQueryAgent,
+        agent_class=QueryExploreAgent,
         config_class=ConceptExploreAgentConfig
     ),
-    'ForwardExplorationQueryAgent': AgentImplementation(
-        agent_class=ForwardExplorationQueryAgent,
-        config_class=ForwardExplorationQueryAgentConfig
+    'QueryExploreAgent': AgentImplementation(
+        agent_class=QueryExploreAgent,
+        config_class=QueryExploreAgentConfig
     ),
     'GraphAgent': AgentImplementation(
         agent_class=GraphAgent,
         config_class=GraphAgentConfig
     ),
-    'SignalProbingQueryAgent': AgentImplementation(
-        agent_class=SignalProbingQueryAgent,
-        config_class=SignalProbingQueryAgentConfig
+    'QueryProbeAgent': AgentImplementation(
+        agent_class=QueryProbeAgent,
+        config_class=QueryProbeAgentConfig
     ),
     'ConceptProbeAgent': AgentImplementation(
-        agent_class=SignalProbingQueryAgent,
+        agent_class=QueryProbeAgent,
         config_class=ConceptProbeAgentConfig
     ),
     # 'OntologyAuditor': AgentImplementation(

@@ -11,9 +11,9 @@ from auraflux_core.core.schemas.pipelines import ValidationResult
 logger = get_logger(__name__)
 
 
-class ForwardExplorationQueryAgent(BaseAgent, PlanAndExecuteHandler):
+class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     """
-    ForwardExplorationQueryAgent breaks down a query into framing perspectives
+    QueryExploreAgent breaks down a query into framing perspectives
     and sub-questions, utilizing the ForwardExplorationPlanAndExecuteHandler.
     """
 

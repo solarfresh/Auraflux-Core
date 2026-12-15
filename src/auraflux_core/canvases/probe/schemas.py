@@ -46,9 +46,9 @@ PROBE_OUTPUT_SCHEMA: Dict[str, Any] = {
 }
 
 
-class SignalProbingQueryAgentConfig(AgentConfig):
-    """Configuration for SignalProbingQueryAgent."""
-    name: str = 'SignalProbingQueryAgent'
+class QueryProbeAgentConfig(AgentConfig):
+    """Configuration for QueryProbeAgent."""
+    name: str = 'QueryProbeAgent'
     output_format: Literal['TEXT', 'JSON'] = 'JSON'
     pipeline_name: Literal['direct', 'plan_and_execute'] = 'direct'
     prompt_config: PromptConfig = Field(

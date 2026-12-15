@@ -9,9 +9,9 @@ def test_router_transfers_proposals_via_state_payload():
     router = GraphRouter()
     state = OrchestratorState()
     state.payload = {"source_node": {"id": "q1"}, "context": []}
-    agents = {"ForwardExplorationQueryAgent": MagicMock(), "GraphAgent": MagicMock()}
-    assert router.get_next_agent(state, agents) == "ForwardExplorationQueryAgent"
-    state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
+    agents = {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}
+    assert router.get_next_agent(state, agents) == "QueryExploreAgent"
+    state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}
     assert router.get_next_agent(state, agents, envelope) == "GraphAgent"
     assert state.payload == {"source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
@@ -20,7 +20,7 @@ def test_router_transfers_proposals_via_state_payload():
 def test_router_stops_on_empty_proposals():
     router = GraphRouter()
     state = OrchestratorState()
-    state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
+    state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     assert router.get_next_agent(state, {}, {"proposals": [], "termination_reason": "completed"}) is None
 
 
@@ -30,7 +30,7 @@ def test_router_stops_on_empty_proposals():
 def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
     router = GraphRouter()
     state = OrchestratorState()
-    state.history.append(ExecutionStep(actor_name="ForwardExplorationQueryAgent", method_name="step", input_params={}))
+    state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": termination_reason}
     assert router.get_next_agent(state, {}, envelope) is None
 
@@ -38,6 +38,6 @@ def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
 def test_router_stops_after_graph():
     router = GraphRouter()
     state = OrchestratorState()
-    for actor in ("ForwardExplorationQueryAgent", "GraphAgent"):
+    for actor in ("QueryExploreAgent", "GraphAgent"):
         state.history.append(ExecutionStep(actor_name=actor, method_name="step", input_params={}))
     assert router.get_next_agent(state, {}, {"nodes": [], "edges": []}) is None
