@@ -594,3 +594,28 @@ async def test_forward_reference_type_hints():
     """
     assert DualLayerAgenticStrategy is not None
     assert DualLayerAgenticStrategy.__name__ == "DualLayerAgenticStrategy"
+
+
+@pytest.mark.asyncio
+async def test_context_synced_to_state_payload_after_step():
+    """Context steps write context.to_payload() into state.payload for checkpoint."""
+    from auraflux_core.core.agents.pipelines.plan_and_execute import PipelineStepContext
+
+    context = PipelineStepContext(input={"source_node": {"id": "n1"}})
+
+    class CtxPipeline:
+        def get_execute_pipeline(self, payload):
+            return [{"method_name": "step_ctx", "kwargs": {"context": context}}]
+        async def step_ctx(self, agent, context):
+            context.initial_plan = {"nodes": []}
+            return context
+
+    class CtxAgent:
+        name = "agent_a"
+        pipeline = CtxPipeline()
+
+    strategy = DualLayerAgenticStrategy(router=SequentialAgentRouter(max_steps=1))
+    state = OrchestratorState(session_id="sess_ctx")
+    await strategy.execute(payload={"source_node": {"id": "n1"}}, tools={}, agents={"agent_a": CtxAgent()}, state=state)
+    assert state.payload["initial_plan"] == {"nodes": []}
+    assert PipelineStepContext.from_payload(state.payload).initial_plan == {"nodes": []}

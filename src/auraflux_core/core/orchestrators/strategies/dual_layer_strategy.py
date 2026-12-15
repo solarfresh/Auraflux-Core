@@ -245,7 +245,8 @@ class DualLayerAgenticStrategy(OrchestrationStrategy):
                 raise TypeError(f"Pipeline step 'kwargs' must be a dictionary, got {type(step_kwargs_raw).__name__}.")
 
             step_kwargs = {**step_kwargs_raw}
-            step_kwargs.setdefault("payload", payload)
+            if "context" not in step_kwargs:
+                step_kwargs.setdefault("payload", payload)
             step_kwargs.setdefault("agent", agents[agent_name])
 
             if self.callback_port:
@@ -265,6 +266,9 @@ class DualLayerAgenticStrategy(OrchestrationStrategy):
 
             # Safely set last result utilizing state-level encapsulation and serialization defense
             state.set_last_result(last_result)
+            context = step_kwargs.get("context")
+            if context is not None and hasattr(context, "to_payload"):
+                state.payload = context.to_payload()
 
             # Update the structured execution cursor and persist state atomically
             state.cursor.agent_name = agent_name
