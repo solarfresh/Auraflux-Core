@@ -1,9 +1,9 @@
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
 
 import structlog
+from pydantic import BaseModel, Field
 
 from auraflux_core.core.agents.pipelines.base import (BaseAgentPipeline,
                                                       PipelineRegistry)
@@ -211,39 +211,26 @@ class PlanAndExecuteHandler(ABC):
 
 
 
-@dataclass
-class PipelineStepContext:
+class PipelineStepContext(BaseModel):
     """Typed carrier for stage-to-stage parameters.
 
     One object name for every step; each stage reads the fields it
     needs and fills the field it owns. Serializes into checkpoint
     payload via to_payload/from_payload.
     """
-    input: Dict[str, Any] = field(default_factory=dict)
+    input: Dict[str, Any] = Field(default_factory=dict)
     initial_plan: Optional[Dict[str, Any]] = None
     refined_plan: Optional[Dict[str, Any]] = None
-    tool_results: List[Any] = field(default_factory=list)
+    tool_results: List[Message] = Field(default_factory=list)
     synthesis_output: str = ""
 
     def to_payload(self) -> Dict[str, Any]:
-        return {
-            "input": self.input,
-            "initial_plan": self.initial_plan,
-            "refined_plan": self.refined_plan,
-            "tool_results": [r.model_dump() if hasattr(r, "model_dump") else r for r in self.tool_results],
-            "synthesis_output": self.synthesis_output,
-        }
+        return self.model_dump()
 
     @classmethod
     def from_payload(cls, payload: Dict[str, Any]) -> "PipelineStepContext":
         if "input" in payload or "initial_plan" in payload:
-            return cls(
-                input=payload.get("input") or {},
-                initial_plan=payload.get("initial_plan"),
-                refined_plan=payload.get("refined_plan"),
-                tool_results=[Message(**r) if isinstance(r, dict) else r for r in payload.get("tool_results") or []],
-                synthesis_output=payload.get("synthesis_output") or "",
-            )
+            return cls.model_validate(payload)
         return cls(input=payload)
 
 @PipelineRegistry.register("plan_and_execute")
