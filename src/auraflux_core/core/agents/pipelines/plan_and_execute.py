@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
 
 import structlog
+from pydantic import BaseModel, Field
 
 from auraflux_core.core.agents.pipelines.base import (BaseAgentPipeline,
                                                       PipelineRegistry)
@@ -209,6 +210,29 @@ class PlanAndExecuteHandler(ABC):
         pass
 
 
+
+class PipelineStepContext(BaseModel):
+    """Typed carrier for stage-to-stage parameters.
+
+    One object name for every step; each stage reads the fields it
+    needs and fills the field it owns. Serializes into checkpoint
+    payload via to_payload/from_payload.
+    """
+    input: Dict[str, Any] = Field(default_factory=dict)
+    initial_plan: Optional[Dict[str, Any]] = None
+    refined_plan: Optional[Dict[str, Any]] = None
+    tool_results: List[Message] = Field(default_factory=list)
+    synthesis_output: str = ""
+
+    def to_payload(self) -> Dict[str, Any]:
+        return self.model_dump()
+
+    @classmethod
+    def from_payload(cls, payload: Dict[str, Any]) -> "PipelineStepContext":
+        if "input" in payload or "initial_plan" in payload:
+            return cls.model_validate(payload)
+        return cls(input=payload)
+
 @PipelineRegistry.register("plan_and_execute")
 class PlanAndExecutePipeline(BaseAgentPipeline):
     """
@@ -225,12 +249,11 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         includes the agent), not on the agent itself; dispatch must
         resolve them against agent.pipeline. See #76 T02a.
         """
+        context = PipelineStepContext.from_payload(payload)
         return [
-            {"method_name": "_execute_planning_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_pre_execution_validation_loop", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_tool_workflow_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_execute_synthesis_stage", "kwargs": {"payload": payload}},
-            {"method_name": "_verify_post_synthesis_boundary", "kwargs": {"payload": payload}}
+            {"method_name": name, "kwargs": {"context": context}}
+            for name in ("_step_planning", "_step_validation", "_step_tool_workflow",
+                         "_step_synthesis", "_step_verify")
         ]
 
     async def _execute_pipeline(self, agent: "BaseAgent", payload: Dict[str, Any]) -> Any:
@@ -271,6 +294,32 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         # Output Formatting
         structlog.contextvars.bind_contextvars(stage_name="formatting")
         return agent.parse_final_output(payload, refined_plan_output, verified_synthesis_output)
+
+
+    async def _step_planning(self, agent: "BaseAgent", context: PipelineStepContext) -> PipelineStepContext:
+        context.initial_plan = await self._execute_planning_stage(agent, context.input)
+        return context
+
+    async def _step_validation(self, agent: "BaseAgent", context: PipelineStepContext) -> PipelineStepContext:
+        context.refined_plan = await self._execute_pre_execution_validation_loop(
+            agent, context.input, context.initial_plan or {})
+        return context
+
+    async def _step_tool_workflow(self, agent: "BaseAgent", context: PipelineStepContext) -> PipelineStepContext:
+        context.tool_results = await self._execute_tool_workflow_stage(
+            agent, context.input, context.refined_plan or {})
+        return context
+
+    async def _step_synthesis(self, agent: "BaseAgent", context: PipelineStepContext) -> PipelineStepContext:
+        context.synthesis_output = await self._execute_synthesis_stage(
+            agent, context.input, context.refined_plan or {}, context.tool_results)
+        return context
+
+    async def _step_verify(self, agent: "BaseAgent", context: PipelineStepContext) -> PipelineStepContext:
+        if context.synthesis_output:
+            context.synthesis_output = await self._verify_post_synthesis_boundary(
+                agent, context.input, context.synthesis_output, context.tool_results)
+        return context
 
     async def _execute_planning_stage(
         self, agent: "BaseAgent", payload: Dict[str, Any]

@@ -251,11 +251,11 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
     assert len(steps) == 5
 
     expected_methods = [
-        "_execute_planning_stage",
-        "_execute_pre_execution_validation_loop",
-        "_execute_tool_workflow_stage",
-        "_execute_synthesis_stage",
-        "_verify_post_synthesis_boundary",
+        "_step_planning",
+        "_step_validation",
+        "_step_tool_workflow",
+        "_step_synthesis",
+        "_step_verify",
     ]
 
     for index, step in enumerate(steps):
@@ -263,4 +263,14 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
         assert "method_name" in step
         assert "kwargs" in step
         assert step["method_name"] == expected_methods[index]
-        assert step["kwargs"] == {"payload": payload}
+        assert set(step["kwargs"]) == {"context"}
+
+
+def test_pipeline_step_context_round_trip_and_legacy_payload():
+    from auraflux_core.core.agents.pipelines.plan_and_execute import PipelineStepContext
+    ctx = PipelineStepContext.from_payload({"source_node": {"id": "n1"}})
+    assert ctx.input == {"source_node": {"id": "n1"}}
+    ctx.initial_plan = {"nodes": []}
+    restored = PipelineStepContext.from_payload(ctx.to_payload())
+    assert restored.initial_plan == {"nodes": []}
+    assert restored.refined_plan is None
