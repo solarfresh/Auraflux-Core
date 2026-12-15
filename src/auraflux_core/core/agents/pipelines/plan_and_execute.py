@@ -253,7 +253,7 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         return [
             {"method_name": name, "kwargs": {"context": context}}
             for name in ("_step_planning", "_step_validation", "_step_tool_workflow",
-                         "_step_synthesis", "_step_verify")
+                         "_step_synthesis", "_step_verify", "_step_format")
         ]
 
     async def _execute_pipeline(self, agent: "BaseAgent", payload: Dict[str, Any]) -> Any:
@@ -320,6 +320,13 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
             context.synthesis_output = await self._verify_post_synthesis_boundary(
                 agent, context.input, context.synthesis_output, context.tool_results)
         return context
+
+    async def _step_format(self, agent: "BaseAgent", context: PipelineStepContext) -> Any:
+        # Declared-steps path must end with the agent's envelope, same as
+        # _execute_pipeline; returning the context leaks the internal
+        # carrier to the router, which expects the envelope dict.
+        return agent.parse_final_output(
+            context.input, context.refined_plan or {}, context.synthesis_output)
 
     async def _execute_planning_stage(
         self, agent: "BaseAgent", payload: Dict[str, Any]

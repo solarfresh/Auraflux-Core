@@ -248,7 +248,7 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
 
     # Validate step count and structure
     assert isinstance(steps, list)
-    assert len(steps) == 5
+    assert len(steps) == 6
 
     expected_methods = [
         "_step_planning",
@@ -256,6 +256,7 @@ def test_plan_and_execute_pipeline_get_execute_pipeline_structure():
         "_step_tool_workflow",
         "_step_synthesis",
         "_step_verify",
+        "_step_format",
     ]
 
     for index, step in enumerate(steps):
@@ -274,3 +275,31 @@ def test_pipeline_step_context_round_trip_and_legacy_payload():
     restored = PipelineStepContext.from_payload(ctx.to_payload())
     assert restored.initial_plan == {"nodes": []}
     assert restored.refined_plan is None
+
+
+@pytest.mark.asyncio
+async def test_step_format_returns_agent_envelope_not_context():
+    """Declared-steps path ends with parse_final_output envelope.
+
+    Regression: _step_verify returned the PipelineStepContext, so the
+    router saw no proposals envelope and GraphAgent never ran.
+    """
+    from auraflux_core.core.agents.pipelines.plan_and_execute import PipelineStepContext
+
+    pipeline = PlanAndExecutePipeline()
+    agent = MagicMock()
+    agent.parse_final_output.return_value = {
+        "proposals": [{"proposition": "p"}],
+        "termination_reason": "completed",
+    }
+    context = PipelineStepContext(
+        input={"action_type": "QueryExplore"},
+        refined_plan={"kept_framing_items": []},
+        synthesis_output='{"proposals": [{"proposition": "p"}]}',
+    )
+
+    result = await pipeline._step_format(agent, context)
+
+    assert result == agent.parse_final_output.return_value
+    agent.parse_final_output.assert_called_once_with(
+        context.input, context.refined_plan, context.synthesis_output)
