@@ -61,3 +61,31 @@ def test_empty_and_invalid_json(agent):
     plan = {"nodes": [_node("c1")], "edges": []}
     graph = agent.parse_final_output({}, plan, "not json")
     assert set(graph["nodes"]) == {"c1"}
+
+SOURCE = {"id": "s1", "label": "source title", "type": "QUERY", "content": "source content"}
+
+def test_parse_drops_duplicated_source_and_remaps_edge(agent):
+    copy = {"id": "copy1", "label": "source title", "type": "QUERY",
+            "content": "source content", "rationale": "keep original"}
+    concept = {**_node("c1"), "anchor_id": "s1"}
+    plan = {"nodes": [copy, concept], "edges": [_edge(source="copy1", target="c1")]}
+    graph = agent.parse_final_output({"source_node": SOURCE}, plan, "")
+    assert set(graph["nodes"]) == {"c1"}
+    assert graph["nodes"]["c1"]["anchor_id"] == "s1"
+    assert graph["edges"][0]["source"] == "s1"
+
+def test_parse_drops_reoutput_source_and_invalid_anchor(agent):
+    plan = {"nodes": [_node("s1", "QUERY"), {**_node("c1"), "anchor_id": "missing"},
+                      {**_node("q1", "QUERY"), "anchor_id": "q1"}],
+            "edges": [_edge(source="s1", target="c1")]}
+    graph = agent.parse_final_output({"source_node": SOURCE}, plan, "")
+    assert graph["nodes"] == {}
+    assert graph["edges"] == []
+
+@pytest.mark.asyncio
+async def test_inspect_edge_to_source_is_not_orphaned(agent):
+    plan = {"nodes": [{**_node("c1"), "anchor_id": "s1"}],
+            "edges": [_edge(source="s1", target="c1")]}
+    result = await agent.inspect_plan_output({"source_node": SOURCE}, plan)
+    assert result.is_valid
+    assert [n["id"] for n in plan["nodes"]] == ["c1"]

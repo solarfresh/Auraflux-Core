@@ -77,7 +77,8 @@ GRAPH_PLAN_TEMPLATE = (
     "1. Map the proposition to a CONCEPT node: short memorable label as title, full proposition as content, plus rationale.\n"
     "2. Map the extension question to a QUERY node: short memorable label, full question as content, plus rationale.\n"
     "3. Connect source query -> CONCEPT and CONCEPT -> QUERY with REF edges, each with label, evidence and rationale.\n"
-    "4. Keep qualified proposals only; discard unqualified ones.\n"
+    "4. Output new nodes only: do NOT include the source node in nodes. Set each CONCEPT anchor_id to the source node id, each QUERY anchor_id to its CONCEPT node id, and use the exact source node id as the edge source.\n"
+    "5. Keep qualified proposals only; discard unqualified ones.\n"
     f"{get_json_output_format_en(content_placeholder='Full proposition or question description', rationale_placeholder='Why this node is created')}"
 )
 
@@ -86,6 +87,7 @@ GRAPH_PLAN_REFINE_TEMPLATE = (
     "Previous plan output: {plan_output}\n"
     "Validation warnings: {validation_warnings}\n\n"
     "Fix the nodes and edges so validation passes: proposition nodes are CONCEPT, "
-    "question nodes are QUERY, all edges are REF, and every node is connected.\n"
+    "question nodes are QUERY, all edges are REF, and every node is connected. "
+    "Output new nodes only: do NOT include the source node in nodes; set CONCEPT anchor_id to the source node id, QUERY anchor_id to its CONCEPT node id, and use the exact source node id as the edge source.\n"
     f"{get_json_output_format_en(content_placeholder='Full proposition or question description', rationale_placeholder='Explanation addressing the validation fix')}"
 )
