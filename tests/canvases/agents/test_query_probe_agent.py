@@ -32,14 +32,14 @@ async def test_happy_path_returns_probe_completed():
          "observable_signal_and_criterion": "s2"},
     ]}
     agent = _agent(json.dumps({"result": probe, "termination_reason": "completed"}))
-    result = await _execute(agent, {"query": "q", "context": "c"})
+    result = await _execute(agent, {"target": "q", "context": "c"})
     assert result["result"] == probe and result["termination_reason"] == "completed" and len(result["proposals"]) == len(probe["steps"])
 
 
 @pytest.mark.asyncio
 async def test_null_probe_returns_no_signal():
     agent = _agent(json.dumps({"result": None, "proposals": [], "termination_reason": "no_signal"}))
-    assert await _execute(agent, {"query": "q"}) == {
+    assert await _execute(agent, {"target": "q"}) == {
         "result": None, "proposals": [], "termination_reason": "no_signal"}
 
 
@@ -47,14 +47,14 @@ async def test_null_probe_returns_no_signal():
 async def test_empty_steps_returns_no_signal():
     probe = {"probe_goal_summary": "g", "steps": []}
     agent = _agent(json.dumps({"result": probe, "termination_reason": "completed"}))
-    assert await _execute(agent, {"query": "q"}) == {
+    assert await _execute(agent, {"target": "q"}) == {
         "result": None, "proposals": [], "termination_reason": "no_signal"}
 
 
 @pytest.mark.asyncio
 async def test_unparseable_output_returns_no_signal():
     agent = _agent("not json")
-    assert await _execute(agent, {"query": "q"}) == {
+    assert await _execute(agent, {"target": "q"}) == {
         "result": None, "proposals": [], "termination_reason": "no_signal"}
 
 

@@ -18,14 +18,12 @@ class QueryProbeAgent(BaseAgent, DirectHandler):
         source_node = payload.get("source_node") or {}
         target = (
             payload.get("target")
-            or payload.get("query")
             or source_node.get("content")
             or source_node.get("label")
             or ""
         )
         context = (
             payload.get("context")
-            or payload.get("neighbor_context")
             or payload.get("nearby_context")
             or ""
         )

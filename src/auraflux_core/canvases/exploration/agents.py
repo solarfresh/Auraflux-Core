@@ -22,7 +22,6 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
         source_node = payload.get("source_node") or {}
         return (
             payload.get("target")
-            or payload.get("query")
             or source_node.get("content")
             or source_node.get("label")
             or ""
@@ -32,7 +31,6 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     def _context(payload: Dict[str, Any]) -> Any:
         return (
             payload.get("context")
-            or payload.get("neighbor_context")
             or payload.get("nearby_context")
             or ""
         )
