@@ -95,3 +95,26 @@ def test_forward_envelope_shape():
     )
     assert parsed["termination_reason"] == "no_signal"
     assert "proposals" in parsed
+
+
+def test_graph_prompt_judges_type_by_description():
+    from auraflux_core.canvases.graph.constants import (
+        GRAPH_NODE_SPEC_EN, GRAPH_NODE_TYPES, GRAPH_PLAN_REFINE_TEMPLATE,
+        GRAPH_PLAN_TEMPLATE, GRAPH_SYSTEM_PROMPT_EN)
+
+    # Descriptions cover exactly the producible types, with the EVENT
+    # criterion and the about-an-event counterexample.
+    for node_type in GRAPH_NODE_TYPES:
+        assert f"[{node_type.value}]" in GRAPH_NODE_SPEC_EN
+    for absent in ("[BOUNDARY]", "[OUTCOME]", "[ENTITY]", "[RESOURCE]", "[INSIGHT]"):
+        assert absent not in GRAPH_NODE_SPEC_EN
+    assert "state transition" in GRAPH_NODE_SPEC_EN
+    assert "when an EVENT node should be created is a CONCEPT, not an EVENT" in GRAPH_NODE_SPEC_EN
+    assert GRAPH_NODE_SPEC_EN in GRAPH_SYSTEM_PROMPT_EN
+
+    # No step-to-type mapping anywhere in the Graph prompts.
+    for text in (GRAPH_SYSTEM_PROMPT_EN, GRAPH_PLAN_TEMPLATE, GRAPH_PLAN_REFINE_TEMPLATE):
+        for mapping in ("Map the proposition", "Map the extension question",
+                        "verification steps may land", "proposition nodes are CONCEPT",
+                        "question nodes are QUERY", "all edges are REF"):
+            assert mapping not in text
