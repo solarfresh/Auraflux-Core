@@ -98,9 +98,18 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
         # Audit returns verdicts only; kept items come from the original
         # plan by item_id, so the audit cannot rewrite/add/remove items.
         items = self._framing_items(current_plan)
-        verdicts = refined_plan.get("verdicts", [])
+        # Tolerate a bare verdicts list; other shapes fall into the
+        # invalid-verdict retry path below instead of crashing.
+        if isinstance(refined_plan, list):
+            verdicts = refined_plan
+        elif isinstance(refined_plan, dict):
+            verdicts = refined_plan.get("verdicts", [])
+        else:
+            verdicts = None
         verdict_by_id = {
-            v.get("item_id"): v.get("verdict") for v in verdicts if isinstance(v, dict)
+            v.get("item_id"): v.get("verdict")
+            for v in (verdicts if isinstance(verdicts, list) else [])
+            if isinstance(v, dict)
         }
         expected_ids = {f"item-{i + 1}" for i in range(len(items))}
         if (

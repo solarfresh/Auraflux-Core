@@ -88,7 +88,16 @@ CONCEPT_EXPLORE_PLAN_TEMPLATE = (
     "Target Proposition: {target}\n"
     "Read-Only Neighborhood Context: {context}\n\n"
     "Propose at most 2 perspectives with sub-questions that deepen, question, or support the proposition. "
-    "Each item adds a substantive dimension, not a paraphrase. Output JSON with items array.\n"
+    "Each item adds a substantive dimension, not a paraphrase.\n"
+    "### Expected JSON Output Format:\n"
+    "{{\n"
+    '  "items": [\n'
+    "    {{\n"
+    '      "perspective": "the slicing perspective",\n'
+    '      "sub_question": "the sub-question extending this perspective"\n'
+    "    }}\n"
+    "  ]\n"
+    "}}\n\n"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
@@ -97,7 +106,16 @@ CONCEPT_EXPLORE_PLAN_REFINE_TEMPLATE = (
     "Items to Audit: {items}\n"
     "Audit Feedback: {audit_feedback}\n\n"
     "Judge each item: rejected if merely paraphrasing the proposition, qualified if adding substantive dimension. "
-    "Return verdicts only.\n"
+    "Return exactly one verdict per input item, using the item_id given. Return verdicts only, with no reasoning.\n"
+    "### Expected JSON Output Format:\n"
+    "{{\n"
+    '  "verdicts": [\n'
+    "    {{\n"
+    '      "item_id": "the item_id from the input item",\n'
+    '      "verdict": "qualified or rejected"\n'
+    "    }}\n"
+    "  ]\n"
+    "}}\n\n"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
@@ -107,6 +125,16 @@ CONCEPT_EXPLORE_SYNTHESIS_TEMPLATE = (
     "Read-Only Neighborhood Context: {context}\n\n"
     "Produce at most 2 proposals. Each has type (deepening/questioning/supporting), proposition direction, "
     "and extension_question. Questioning path states the question first; scope change states boundary first; "
-    "same-layer revision states revised proposition directly. Output JSON with proposals array.\n"
+    "same-layer revision states revised proposition directly.\n"
+    "### Expected JSON Output Format:\n"
+    "{{\n"
+    '  "proposals": [\n'
+    "    {{\n"
+    '      "type": "deepening, questioning, or supporting",\n'
+    '      "proposition": "the complete proposition sentence",\n'
+    '      "extension_question": "the open-ended extension question"\n'
+    "    }}\n"
+    "  ]\n"
+    "}}\n\n"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
