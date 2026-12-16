@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
 import structlog
 from pydantic import BaseModel, Field
 
-from auraflux_core.core.agents.pipelines.base import (BaseAgentPipeline,
+from auraflux_core.core.agents.pipelines.base import (AgentHandler,
+                                                      BaseAgentPipeline,
                                                       PipelineRegistry)
 from auraflux_core.core.configs.logging_config import get_logger
 from auraflux_core.core.schemas.messages import Message
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
 logger = get_logger(__name__)
 
 
-class PlanAndExecuteHandler(ABC):
+class PlanAndExecuteHandler(AgentHandler):
     """
     Handler interface for PlanAndExecutePipeline.
     Decouples stage-specific contracts and validation logic from BaseAgent.
@@ -40,10 +41,7 @@ class PlanAndExecuteHandler(ABC):
         Stage 1: Constructs initial messages for intent planning or extraction.
         """
         context = self.get_plan_context(payload)
-        stage_message = agent.format_stage_message(
-            stage_name=self.PLAN_STAGE_KEY,
-            **context
-        )
+        stage_message = self.render_stage_message(agent, self.PLAN_STAGE_KEY, context)
 
         return [stage_message]
 
@@ -93,9 +91,8 @@ class PlanAndExecuteHandler(ABC):
             return None
 
         try:
-            refine_message = agent.format_stage_message(
-                stage_name=self.PLAN_REFINE_STAGE_KEY,
-                **context
+            refine_message = self.render_stage_message(
+                agent, self.PLAN_REFINE_STAGE_KEY, context
             )
             return [refine_message]
         except ValueError as err:
@@ -183,10 +180,7 @@ class PlanAndExecuteHandler(ABC):
         Stage 3: Constructs final synthesis and report generation messages.
         """
         context = self.get_synthesis_context(payload, plan_output, tool_results)
-        stage_message = agent.format_stage_message(
-            stage_name=self.SYNTHESIS_STAGE_KEY,
-            **context
-        )
+        stage_message = self.render_stage_message(agent, self.SYNTHESIS_STAGE_KEY, context)
         return [stage_message]
 
     async def validate_synthesis_output(

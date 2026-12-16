@@ -9,8 +9,26 @@ from auraflux_core.core.configs.logging_config import get_logger
 
 if TYPE_CHECKING:
     from auraflux_core.core.agents.base import BaseAgent
+    from auraflux_core.core.schemas.messages import Message
 
 logger = get_logger(__name__)
+
+
+class AgentHandler(ABC):
+    """
+    Common handler mixin for pipeline customization points.
+
+    Pipelines dispatch declared steps directly, so agent customization
+    lives in handler hooks instead of an overridden execute(). Each
+    pipeline defines its own hooks in a subclass; this base only carries
+    what is genuinely shared: handler identity for isinstance checks and
+    stage-message rendering.
+    """
+
+    def render_stage_message(
+        self, agent: "BaseAgent", stage_key: str, context: Dict[str, Any]
+    ) -> "Message":
+        return agent.format_stage_message(stage_name=stage_key, **context)
 
 
 class BaseAgentPipeline(ABC):
