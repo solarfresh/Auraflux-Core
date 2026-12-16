@@ -103,13 +103,13 @@ def test_graph_prompt_judges_type_by_description():
         GRAPH_PLAN_TEMPLATE, GRAPH_SYSTEM_PROMPT_EN)
 
     # Descriptions cover exactly the producible types, with the EVENT
-    # criterion and the about-an-event counterexample.
+    # criterion and the general CONCEPT criterion.
     for node_type in GRAPH_NODE_TYPES:
         assert f"[{node_type.value}]" in GRAPH_NODE_SPEC_EN
     for absent in ("[BOUNDARY]", "[OUTCOME]", "[ENTITY]", "[RESOURCE]", "[INSIGHT]"):
         assert absent not in GRAPH_NODE_SPEC_EN
     assert "state transition" in GRAPH_NODE_SPEC_EN
-    assert "when an EVENT node should be created is a CONCEPT, not an EVENT" in GRAPH_NODE_SPEC_EN
+    assert "Definitions, criteria, timing rules, and principles are CONCEPT" in GRAPH_NODE_SPEC_EN
     assert GRAPH_NODE_SPEC_EN in GRAPH_SYSTEM_PROMPT_EN
 
     # No step-to-type mapping anywhere in the Graph prompts.

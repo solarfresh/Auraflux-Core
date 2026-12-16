@@ -14,8 +14,7 @@ GRAPH_EDGE_TYPES = [ConceptualEdgeType.REF, ConceptualEdgeType.TRIGGERS]
 GRAPH_NODE_SPEC_EN = (
     "### Node Types (judge each node's type from these descriptions):\n"
     "- [CONCEPT]: A proposition, hypothesis, or direction temporarily held in thinking. "
-    "Definitions, criteria, timing rules, and principles are CONCEPT, including propositions "
-    "about events: when an EVENT node should be created is a CONCEPT, not an EVENT.\n"
+    "Definitions, criteria, timing rules, and principles are CONCEPT.\n"
     "- [QUERY]: An unresolved question or need-to-know that following work should answer.\n"
     "- [EVENT]: A concrete occurrence that has happened or will happen, carrying a time "
     "or a state transition. Talking about an event is not an event.\n"
