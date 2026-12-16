@@ -40,7 +40,6 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     def get_plan_context(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         target = self._target(payload)
         return {
-            "query": target,
             "target": target,
             "context": self._context(payload),
         }
@@ -86,7 +85,6 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     ) -> Optional[Dict[str, Any]]:
         target = self._target(payload)
         return {
-            "query": target,
             "target": target,
             "items": self._audit_items(self._framing_items(plan_output)),
             "audit_feedback": plan_output.get("audit_error", ""),
@@ -168,7 +166,6 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     ) -> Dict[str, Any]:
         target = self._target(payload)
         return {
-            "query": target,
             "target": target,
             "kept_framing_items": plan_output.get("kept_framing_items", []),
             "context": self._context(payload),

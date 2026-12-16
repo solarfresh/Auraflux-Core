@@ -94,7 +94,7 @@ class QueryExploreAgentConfig(AgentConfig):
                 'plan': StageSpec(
                     templates={'default': FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE},
                     template_variables={
-                        "query": "The target query to decompose.",
+                        "target": "The target to decompose.",
                         "context": "Read-only neighborhood context descriptions.",
                     },
                     output_format=OutputFormat.JSON,
@@ -103,7 +103,7 @@ class QueryExploreAgentConfig(AgentConfig):
                 'plan_refinement': StageSpec(
                     templates={'default': FORWARD_EXPLORATION_QUERY_PLAN_REFINE_TEMPLATE},
                     template_variables={
-                        "query": "The target query.",
+                        "target": "The target.",
                         "items": "Framing items to audit, each with item_id and sub_question.",
                         "audit_feedback": "Correction guidance when a previous audit output was invalid.",
                     },
@@ -113,7 +113,7 @@ class QueryExploreAgentConfig(AgentConfig):
                 'synthesis': StageSpec(
                     templates={'default': FORWARD_EXPLORATION_QUERY_SYNTHESIS_TEMPLATE},
                     template_variables={
-                        "query": "The target query.",
+                        "target": "The target.",
                         "kept_framing_items": "Qualified framing items from the audit.",
                         "context": "Read-only neighborhood context descriptions.",
                     },

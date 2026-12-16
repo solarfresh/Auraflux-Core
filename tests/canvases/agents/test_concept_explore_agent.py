@@ -41,6 +41,6 @@ def test_contexts_map_source_node_payload():
         "nearby_context": "ctx",
     }
     plan = agent.get_plan_context(payload)
-    assert plan == {"query": "C", "target": "C", "context": "ctx"}
+    assert plan == {"target": "C", "context": "ctx"}
     synthesis = agent.get_synthesis_context(payload, {"kept_framing_items": []}, [])
     assert synthesis["target"] == "C" and synthesis["context"] == "ctx"
