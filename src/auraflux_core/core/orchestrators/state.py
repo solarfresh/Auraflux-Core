@@ -54,8 +54,14 @@ class OrchestratorState(BaseModel):
     source_identifier: Optional[str] = None
     current_unit_id: Optional[str] = None
 
-    # Current agent input; routers may replace it when handing off.
+    # Current agent input; routers may replace it when handing off, and
+    # plan_and_execute steps overwrite it with the serialized step context.
     payload: Dict[str, Any] = Field(default_factory=dict)
+
+    # Original orchestration payload, never overwritten. Routers and
+    # handoffs read routing fields (action_type, source_node) from here so
+    # agent context shape changes cannot silently drop them.
+    initial_payload: Dict[str, Any] = Field(default_factory=dict)
 
     # --- Domain Agnostic Result Container ---
     output: Dict[str, Any] = Field(default_factory=dict)

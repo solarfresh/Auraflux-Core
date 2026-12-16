@@ -60,9 +60,12 @@ def test_router_unknown_action_type_raises():
         GraphRouter().get_next_agent(state, {})
 
 
-def test_router_reads_action_type_from_pipeline_context_payload():
+def test_router_reads_action_type_from_initial_payload():
+    # Agent steps overwrite state.payload with their step context; routing
+    # fields come from initial_payload, which is never overwritten.
     state = OrchestratorState()
-    state.payload = {"input": {"action_type": "QueryProbe", "source_node": {"id": "q1"}}}
+    state.initial_payload = {"action_type": "QueryProbe", "source_node": {"id": "q1"}}
+    state.payload = {"input": state.initial_payload, "initial_plan": {}}
     for actor in ("QueryProbeAgent", "GraphAgent"):
         state.history.append(ExecutionStep(actor_name=actor, method_name="step", input_params={}))
     assert GraphRouter().get_next_agent(state, {}, {"nodes": [], "edges": []}) is None
