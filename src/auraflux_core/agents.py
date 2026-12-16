@@ -12,17 +12,11 @@ from auraflux_core.canvases.exploration.schemas import (
     ConceptExploreAgentConfig, QueryExploreAgentConfig)
 from auraflux_core.canvases.decomposition.schemas import \
     DecompositionAgentConfig
-from auraflux_core.canvases.framing.concept.schemas import \
-    ConceptFramingAgentConfig
-from auraflux_core.canvases.framing.query.schemas import \
-    QueryFramingAgentConfig
 from auraflux_core.canvases.graph.agents import GraphAgent
 from auraflux_core.canvases.graph.schemas import \
     GraphAgentConfig
 from auraflux_core.canvases.hypothesis_analysis.schemas import \
     HypothesisAnalysisAgentConfig
-from auraflux_core.canvases.inquiry.concept.schemas import \
-    ConceptInquiryAgentConfig
 from auraflux_core.canvases.probe.agents import QueryProbeAgent
 from auraflux_core.canvases.probe.schemas import (
     ConceptProbeAgentConfig, QueryProbeAgentConfig)
@@ -97,18 +91,6 @@ AGENT_REGISTRY: Dict[str, AgentImplementation] = {
     'DecompositionAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
         config_class=DecompositionAgentConfig
-    ),
-    'ConceptFramingAgent': AgentImplementation(
-        agent_class=KnowledgeArchitect,
-        config_class=ConceptFramingAgentConfig
-    ),
-    'QueryFramingAgent': AgentImplementation(
-        agent_class=KnowledgeArchitect,
-        config_class=QueryFramingAgentConfig
-    ),
-    'ConceptInquiryAgent': AgentImplementation(
-        agent_class=KnowledgeArchitect,
-        config_class=ConceptInquiryAgentConfig
     ),
     'HypothesisAnalysisAgent': AgentImplementation(
         agent_class=KnowledgeArchitect,
