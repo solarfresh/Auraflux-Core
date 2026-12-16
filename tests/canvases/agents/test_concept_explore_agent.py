@@ -44,3 +44,30 @@ def test_contexts_map_source_node_payload():
     assert plan == {"target": "C", "context": "ctx"}
     synthesis = agent.get_synthesis_context(payload, {"kept_framing_items": []}, [])
     assert synthesis["target"] == "C" and synthesis["context"] == "ctx"
+
+
+def _merge(agent, refined):
+    from auraflux_core.core.schemas.pipelines import ValidationResult
+
+    current = {"items": [{"perspective": "p", "sub_question": "q?"}]}
+    return agent.merge_refined_plan(
+        {}, current, refined, ValidationResult(is_valid=False, reasons=[])
+    )
+
+
+def test_merge_refined_plan_list_verdicts():
+    result = _merge(_agent(), [{"item_id": "item-1", "verdict": "qualified"}])
+    assert len(result["kept_framing_items"]) == 1
+
+
+def test_merge_refined_plan_dict_verdicts():
+    result = _merge(
+        _agent(), {"verdicts": [{"item_id": "item-1", "verdict": "rejected"}]}
+    )
+    assert result["kept_framing_items"] == []
+
+
+def test_merge_refined_plan_garbage_retries():
+    result = _merge(_agent(), "not verdicts")
+    assert result["audit_error"]
+    assert result["kept_framing_items"] == []

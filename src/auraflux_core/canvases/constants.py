@@ -1,4 +1,5 @@
-from typing import Dict, Tuple
+import json
+from typing import Any, Dict, Tuple
 
 # Canvas action payload contract (single source of truth for new actions):
 # - Chess sends payload as {action_type, source_node, nearby_context}.
@@ -27,6 +28,25 @@ ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
         "forward_graph",
     ),
 }
+
+
+def get_expected_json_format_en(example: Dict[str, Any]) -> str:
+    """Shared output-format section for canvas stage templates.
+
+    Built from a plain dict via json.dumps, then braces are doubled so the
+    section can sit inside a str.format template without f-string brace
+    errors. Wording follows the knowledge extraction prompts: a single
+    JSON object, never a top-level array.
+    """
+    keys = " and ".join(f"'{key}'" for key in example)
+    body = json.dumps(example, indent=2, ensure_ascii=False)
+    escaped = body.replace("{", "{{").replace("}", "}}")
+    return (
+        "### REQUIRED OUTPUT FORMAT (JSON)\n"
+        f"CRITICAL: Your output MUST be a SINGLE JSON OBJECT containing {keys}. "
+        "DO NOT return a top-level JSON Array/List [].\n\n"
+        f"{escaped}\n\n"
+    )
 
 
 def get_json_output_format_en(content_placeholder: str, rationale_placeholder: str) -> str:
