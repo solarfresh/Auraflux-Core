@@ -70,11 +70,11 @@ def test_handoff_keeps_source_node_after_context_overwrite():
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
 
     state = OrchestratorState()
-    state.initial_payload = {
+    caller_payload = {
         "action_type": "ConceptExplore",
         "source_node": {"id": "src-1", "label": "L"},
     }
-    state.payload = {"input": state.initial_payload, "initial_plan": {}}
+    state.payload = {"input": caller_payload, "initial_plan": {}}
     state.history = [ExecutionStep(actor_name="ConceptExploreAgent", method_name="step", input_params={})]
     envelope = {"termination_reason": "completed", "proposals": [{"proposition": "p"}]}
     assert _next_forward_graph(
@@ -89,7 +89,7 @@ def test_handoff_missing_source_node_raises():
     from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
 
     state = OrchestratorState()
-    state.initial_payload = {"action_type": "ConceptExplore"}
+    state.payload = {"input": {"action_type": "ConceptExplore"}, "initial_plan": {}}
     state.history = [ExecutionStep(actor_name="ConceptExploreAgent", method_name="step", input_params={})]
     envelope = {"termination_reason": "completed", "proposals": [{"proposition": "p"}]}
     with pytest.raises(ValueError, match="source_node"):

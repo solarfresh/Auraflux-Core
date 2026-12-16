@@ -17,9 +17,19 @@ def _next_single(state, agents, last_result, required):
 
 
 def _routing_payload(state) -> Dict[str, Any]:
-    # Routing fields live in initial_payload, which agent steps never
-    # overwrite. Fall back to payload for states created before it existed.
-    return state.initial_payload or state.payload or {}
+    """Original caller payload, wherever the current shape keeps it.
+
+    state.payload changes shape during a run (see OrchestratorState):
+    after a plan_and_execute agent it is the serialized step context and
+    the caller payload is nested under "input". This accessor is the one
+    place that knows that; routers and handoffs must not read routing
+    fields (action_type, source_node) from state.payload directly.
+    """
+    payload = state.payload if isinstance(state.payload, dict) else {}
+    nested = payload.get("input")
+    if isinstance(nested, dict) and "action_type" in nested:
+        return nested
+    return payload
 
 
 def _next_forward_graph(state, agents, last_result, required):
@@ -97,7 +107,6 @@ class GraphOrchestrator(BaseOrchestrator):
         if self.strategy is None:
             raise ValueError("Strategy is not defined in the configuration.")
         self.state.payload = payload
-        self.state.initial_payload = payload
         state = await self.strategy.execute(
             payload=payload, tools=self.tools, agents=self.agents, state=self.state
         )
