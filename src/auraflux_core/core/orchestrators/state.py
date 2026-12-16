@@ -54,7 +54,17 @@ class OrchestratorState(BaseModel):
     source_identifier: Optional[str] = None
     current_unit_id: Optional[str] = None
 
-    # Current agent input; routers may replace it when handing off.
+    # Current agent input. Its shape changes over the run; read routing
+    # fields through the router's accessor, never directly:
+    #   1. Entry: the caller's payload, e.g.
+    #      {action_type, source_node, nearby_context} for canvas actions.
+    #   2. During/after a plan_and_execute agent: the serialized
+    #      PipelineStepContext {input, initial_plan, refined_plan,
+    #      tool_results, synthesis_output}, where input is shape 1.
+    #      Direct-pipeline agents leave the payload untouched.
+    #   3. After a router handoff: the next agent's input, built by the
+    #      router from shape 1 fields plus the previous result.
+    # Checkpoint resume relies on shape 2 to restore step state.
     payload: Dict[str, Any] = Field(default_factory=dict)
 
     # --- Domain Agnostic Result Container ---

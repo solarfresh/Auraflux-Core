@@ -8,6 +8,20 @@ from auraflux_core.core.schemas.agents import AgentConfig
 from auraflux_core.core.schemas.tools import ToolConfig
 
 
+class CanvasActionPayload(BaseModel):
+    """Typed canvas action payload contract (see canvases/constants.py).
+
+    Validated when a payload enters GraphOrchestrator so missing routing
+    fields fail loudly instead of becoming None downstream.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    action_type: str
+    source_node: Dict[str, Any]
+    nearby_context: Any = None
+
+
 class NodeHandle(str, Enum):
     TOP = 'top'
     BOTTOM = 'bottom'
