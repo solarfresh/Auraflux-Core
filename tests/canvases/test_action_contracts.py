@@ -99,18 +99,23 @@ def test_forward_envelope_shape():
 
 def test_graph_prompt_judges_type_by_description():
     from auraflux_core.canvases.graph.constants import (
-        GRAPH_NODE_SPEC_EN, GRAPH_NODE_TYPES, GRAPH_PLAN_REFINE_TEMPLATE,
+        GRAPH_EDGE_SPEC_EN, GRAPH_EDGE_TYPES, GRAPH_NODE_SPEC_EN,
+        GRAPH_NODE_TYPES, GRAPH_PLAN_REFINE_TEMPLATE,
         GRAPH_PLAN_TEMPLATE, GRAPH_SYSTEM_PROMPT_EN)
 
     # Descriptions cover exactly the producible types, with the EVENT
     # criterion and the general CONCEPT criterion.
     for node_type in GRAPH_NODE_TYPES:
         assert f"[{node_type.value}]" in GRAPH_NODE_SPEC_EN
-    for absent in ("[BOUNDARY]", "[OUTCOME]", "[ENTITY]", "[RESOURCE]", "[INSIGHT]"):
+    for absent in ("[OUTCOME]", "[ENTITY]", "[RESOURCE]", "[INSIGHT]"):
         assert absent not in GRAPH_NODE_SPEC_EN
     assert "state transition" in GRAPH_NODE_SPEC_EN
+    assert "scope or premises" in GRAPH_NODE_SPEC_EN
     assert "Definitions, criteria, timing rules, and principles are CONCEPT" in GRAPH_NODE_SPEC_EN
     assert GRAPH_NODE_SPEC_EN in GRAPH_SYSTEM_PROMPT_EN
+    for edge_type in GRAPH_EDGE_TYPES:
+        assert f"[{edge_type.value}]" in GRAPH_EDGE_SPEC_EN
+    assert GRAPH_EDGE_SPEC_EN in GRAPH_SYSTEM_PROMPT_EN
 
     # No step-to-type mapping anywhere in the Graph prompts.
     for text in (GRAPH_SYSTEM_PROMPT_EN, GRAPH_PLAN_TEMPLATE, GRAPH_PLAN_REFINE_TEMPLATE):

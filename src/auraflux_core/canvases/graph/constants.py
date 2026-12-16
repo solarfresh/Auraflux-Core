@@ -6,10 +6,11 @@ from auraflux_core.canvases.schemas import ConceptualEdgeType, ConceptualNodeTyp
 
 # Node type is judged from the type descriptions below, not from which
 # step produced the content: a step-to-type mapping is rigid and can
-# never cover every case. BOUNDARY is owned by BoundaryAgent and is
-# deliberately not producible here. LINK is reserved.
-GRAPH_NODE_TYPES = [ConceptualNodeType.CONCEPT, ConceptualNodeType.QUERY, ConceptualNodeType.EVENT]
-GRAPH_EDGE_TYPES = [ConceptualEdgeType.REF, ConceptualEdgeType.TRIGGERS]
+# never cover every case. LINK is reserved.
+GRAPH_NODE_TYPES = [ConceptualNodeType.CONCEPT, ConceptualNodeType.QUERY,
+                    ConceptualNodeType.EVENT, ConceptualNodeType.BOUNDARY]
+GRAPH_EDGE_TYPES = [ConceptualEdgeType.REF, ConceptualEdgeType.TRIGGERS,
+                    ConceptualEdgeType.CONSTRAINS]
 
 GRAPH_NODE_SPEC_EN = (
     "### Node Types (judge each node's type from these descriptions):\n"
@@ -18,6 +19,19 @@ GRAPH_NODE_SPEC_EN = (
     "- [QUERY]: An unresolved question or need-to-know that following work should answer.\n"
     "- [EVENT]: A concrete occurrence that has happened or will happen, carrying a time "
     "or a state transition. Talking about an event is not an event.\n"
+    "- [BOUNDARY]: A limit on the scope or premises of the thinking: what is inside the "
+    "scope, what is excluded, and where a conclusion stops applying when its premises "
+    "no longer hold.\n"
+)
+
+GRAPH_EDGE_SPEC_EN = (
+    "### Edge Types (judge each edge's type from these descriptions):\n"
+    "- [REF]: The source refers to, is based on, or points to the target as relevant "
+    "context, without causing or constraining it.\n"
+    "- [TRIGGERS]: The source brings about or leads to the target, through a causal or "
+    "temporal triggering relation.\n"
+    "- [CONSTRAINS]: The source limits the scope or premises within which the target "
+    "holds; the target is valid only inside that limit.\n"
 )
 
 GRAPH_OUTPUT_SCHEMA: Dict[str, Any] = {
@@ -72,11 +86,12 @@ GRAPH_SYSTEM_PROMPT_EN = (
     "You are a senior graph architect responsible for landing "
     "exploration results onto the canvas graph and validating their structure.\n"
     "Judge each node's type from the node type descriptions below, not from which step "
-    "produced the content. Connect nodes with REF or TRIGGERS edges.\n"
+    "produced the content, and each edge's type from the edge type descriptions.\n"
     "Node label is a short memorable title; content is the full description. "
     "Provide rationale for every node, and label, evidence and rationale for every edge.\n"
     "Reply in the language of the input. Output JSON only.\n\n"
     f"{GRAPH_NODE_SPEC_EN}"
+    f"{GRAPH_EDGE_SPEC_EN}"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
@@ -86,7 +101,7 @@ GRAPH_PLAN_TEMPLATE = (
     "Land each proposal onto the graph:\n"
     "1. Create one node per landed item: short memorable label as title, full description as content, plus rationale. "
     "Judge the node type from the node type descriptions, not from which part of the proposal it came from.\n"
-    "2. Connect the source node and the new nodes with REF or TRIGGERS edges, each with label, evidence and rationale, "
+    "2. Connect the source node and the new nodes with edges judged from the edge type descriptions, each with label, evidence and rationale, "
     "so every new node is reachable from the source node.\n"
     "3. Output new nodes only: do NOT include the source node in nodes. Set each node's anchor_id to the id of the node "
     "it hangs from (the source node id, or another new node's id), and use the exact source node id as the edge source "
@@ -99,7 +114,7 @@ GRAPH_PLAN_REFINE_TEMPLATE = (
     "Source node: {source_node}\n"
     "Previous plan output: {plan_output}\n"
     "Validation warnings: {validation_warnings}\n\n"
-    "Fix the nodes and edges so validation passes. Re-judge each node's type from the node type descriptions "
+    "Fix the nodes and edges so validation passes. Re-judge each node's and edge's type from the type descriptions "
     "when a type looks wrong, and make sure every node is connected. "
     "Output new nodes only: do NOT include the source node in nodes; set each node's anchor_id to the id of the node "
     "it hangs from, and use the exact source node id as the edge source for edges leaving the source node.\n"
