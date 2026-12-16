@@ -1,4 +1,7 @@
-from auraflux_core.canvases.constants import SHARED_SAFETY_CONSTRAINTS_EN
+from auraflux_core.canvases.constants import (
+    SHARED_SAFETY_CONSTRAINTS_EN,
+    get_expected_json_format_en,
+)
 
 SIGNAL_PROBING_QUERY_SYSTEM_PROMPT_EN = (
     "You are a senior signal probing knowledge architect specializing in deriving observable signals from a target query.\n"
@@ -17,22 +20,7 @@ SIGNAL_PROBING_QUERY_TEMPLATE = (
     "3. Each step contains: prerequisite, action, observable_signal_and_criterion (judged independently per step, never accumulated or compared across steps), and an optional control_boundary.\n"
     "4. Do not attach extension questions. If no reasonable observable signal can be formed, return result as null.\n"
     "5. Output strictly in JSON format containing 'result' and 'termination_reason'.\n\n"
-    "### Expected JSON Output Format:\n"
-    "{{\n"
-    '  "result": {{\n'
-    '    "probe_goal_summary": "what this scenario probes",\n'
-    '    "steps": [\n'
-    "      {{\n"
-    '        "step_order": 1,\n'
-    '        "prerequisite": "what must hold before this step",\n'
-    '        "action": "the executable action",\n'
-    '        "observable_signal_and_criterion": "the observable signal and how to judge it",\n'
-    '        "control_boundary": "optional boundary that keeps the step controlled"\n'
-    "      }}\n"
-    "    ]\n"
-    "  }},\n"
-    '  "termination_reason": "completed or no_signal"\n'
-    "}}\n\n"
+    f"{get_expected_json_format_en({'result': {'probe_goal_summary': 'what this scenario probes', 'steps': [{'step_order': 1, 'prerequisite': 'what must hold before this step', 'action': 'the executable action', 'observable_signal_and_criterion': 'the observable signal and how to judge it', 'control_boundary': 'optional boundary that keeps the step controlled'}]}, 'termination_reason': 'completed or no_signal'})}"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
 
@@ -53,21 +41,6 @@ CONCEPT_PROBE_TEMPLATE = (
     "3. Each step contains: prerequisite (including resource-checking directions), action, observable_signal_and_criterion (judged independently per step), and an optional control_boundary.\n"
     "4. Do not attach extension questions. If no reasonable verification step can be formed, return result as null.\n"
     "5. Output strictly in JSON format containing 'result' and 'termination_reason'.\n\n"
-    "### Expected JSON Output Format:\n"
-    "{{\n"
-    '  "result": {{\n'
-    '    "probe_goal_summary": "what this scenario verifies",\n'
-    '    "steps": [\n'
-    "      {{\n"
-    '        "step_order": 1,\n'
-    '        "prerequisite": "what must hold before this step",\n'
-    '        "action": "the executable action",\n'
-    '        "observable_signal_and_criterion": "the observable signal and how to judge it",\n'
-    '        "control_boundary": "optional boundary that keeps the step controlled"\n'
-    "      }}\n"
-    "    ]\n"
-    "  }},\n"
-    '  "termination_reason": "completed or no_probe"\n'
-    "}}\n\n"
+    f"{get_expected_json_format_en({'result': {'probe_goal_summary': 'what this scenario verifies', 'steps': [{'step_order': 1, 'prerequisite': 'what must hold before this step', 'action': 'the executable action', 'observable_signal_and_criterion': 'the observable signal and how to judge it', 'control_boundary': 'optional boundary that keeps the step controlled'}]}, 'termination_reason': 'completed or no_probe'})}"
     f"{SHARED_SAFETY_CONSTRAINTS_EN}"
 )
