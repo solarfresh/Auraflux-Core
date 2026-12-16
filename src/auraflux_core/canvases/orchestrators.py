@@ -89,6 +89,21 @@ class GraphOrchestrator(BaseOrchestrator):
             payload=payload, tools=self.tools, agents=self.agents, state=self.state
         )
         last_result = state.metadata.get("last_result")
+        actors = [step.actor_name for step in state.history]
         if isinstance(last_result, dict) and "termination_reason" in last_result:
+            logger.info(
+                "graph_orchestration_no_output",
+                action_type=payload.get("action_type"),
+                termination_reason=last_result.get("termination_reason"),
+                proposal_count=len(last_result.get("proposals") or []),
+                actors=actors,
+            )
             return None
+        logger.info(
+            "graph_orchestration_completed",
+            action_type=payload.get("action_type"),
+            node_count=len(last_result.get("nodes") or []) if isinstance(last_result, dict) else None,
+            edge_count=len(last_result.get("edges") or []) if isinstance(last_result, dict) else None,
+            actors=actors,
+        )
         return last_result
