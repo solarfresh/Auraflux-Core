@@ -29,7 +29,7 @@ class DirectHandler(AgentHandler):
         content = json.dumps(payload, ensure_ascii=False)
         return [Message(role="user", content=content, name=agent.name)]
 
-    def parse_direct_result(self, content: str) -> Any:
+    def parse_direct_result(self, agent: "BaseAgent", content: str) -> Any:
         return content
 
 
@@ -52,4 +52,4 @@ class DirectPipeline(BaseAgentPipeline):
         handler = agent if isinstance(agent, DirectHandler) else DirectHandler()
         messages = handler.build_direct_messages(agent, payload)
         response = await agent.generate(messages)
-        return handler.parse_direct_result(response.content)
+        return handler.parse_direct_result(agent, response.content)

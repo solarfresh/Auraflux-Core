@@ -35,15 +35,16 @@ class QueryProbeAgent(BaseAgent, DirectHandler):
             )
         ]
 
-    def parse_direct_result(self, content: str) -> Dict[str, Any]:
+    def parse_direct_result(self, agent: BaseAgent, content: str) -> Dict[str, Any]:
+        empty_reason = "no_probe" if agent.name == "ConceptProbeAgent" else "no_signal"
         try:
             envelope = json.loads(content)
         except (TypeError, ValueError):
             logger.warning("signal_probing_unparseable_output")
-            return {"result": None, "proposals": [], "termination_reason": "no_signal"}
+            return {"result": None, "proposals": [], "termination_reason": empty_reason}
         probe = envelope.get("result") if isinstance(envelope, dict) else None
         if not probe or not probe.get("steps"):
-            return {"result": None, "proposals": [], "termination_reason": "no_signal"}
+            return {"result": None, "proposals": [], "termination_reason": empty_reason}
         proposals = [
             {
                 "type": "hypothesis",

@@ -14,6 +14,8 @@ def _agent(content):
     response = MagicMock()
     response.content = content
     agent.generate = AsyncMock(return_value=response)
+    agent.config = MagicMock(name='ConceptProbeAgent')
+    agent.config.name = 'ConceptProbeAgent'
     return agent
 
 
