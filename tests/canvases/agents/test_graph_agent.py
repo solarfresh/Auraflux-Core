@@ -50,7 +50,7 @@ def test_parse_valid(agent):
     assert len(graph["edges"]) == 1
 
 def test_discard_wrong_types_and_malformed(agent):
-    plan = {"nodes": [_node("c1"), _node("x1", "BOUNDARY"), {"id": "bad"}],
+    plan = {"nodes": [_node("c1"), _node("x1", "OUTCOME"), {"id": "bad"}],
             "edges": [_edge(), _edge(type="LINK"), {"source": "c1"}]}
     graph = agent.parse_final_output({}, plan, "")
     assert set(graph["nodes"]) == {"c1"}
