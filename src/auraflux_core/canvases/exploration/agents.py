@@ -17,11 +17,32 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
     and sub-questions, utilizing the ForwardExplorationPlanAndExecuteHandler.
     """
 
+    @staticmethod
+    def _target(payload: Dict[str, Any]) -> str:
+        source_node = payload.get("source_node") or {}
+        return (
+            payload.get("target")
+            or payload.get("query")
+            or source_node.get("content")
+            or source_node.get("label")
+            or ""
+        )
+
+    @staticmethod
+    def _context(payload: Dict[str, Any]) -> Any:
+        return (
+            payload.get("context")
+            or payload.get("neighbor_context")
+            or payload.get("nearby_context")
+            or ""
+        )
+
     def get_plan_context(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        target = self._target(payload)
         return {
-            "query": payload.get("target", payload.get("query", "")),
-            "target": payload.get("target", payload.get("query", "")),
-            "context": payload.get("context", payload.get("neighbor_context", "")),
+            "query": target,
+            "target": target,
+            "context": self._context(payload),
         }
 
     @staticmethod
@@ -63,9 +84,10 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
         plan_output: Dict[str, Any],
         validation_result: ValidationResult,
     ) -> Optional[Dict[str, Any]]:
+        target = self._target(payload)
         return {
-            "query": payload.get("target", payload.get("query", "")),
-            "target": payload.get("target", payload.get("query", "")),
+            "query": target,
+            "target": target,
             "items": self._audit_items(self._framing_items(plan_output)),
             "audit_feedback": plan_output.get("audit_error", ""),
         }
@@ -144,11 +166,12 @@ class QueryExploreAgent(BaseAgent, PlanAndExecuteHandler):
         plan_output: Dict[str, Any],
         tool_results: List[Message]
     ) -> Dict[str, Any]:
+        target = self._target(payload)
         return {
-            "query": payload.get("target", payload.get("query", "")),
-            "target": payload.get("target", payload.get("query", "")),
+            "query": target,
+            "target": target,
             "kept_framing_items": plan_output.get("kept_framing_items", []),
-            "context": payload.get("context", payload.get("neighbor_context", "")),
+            "context": self._context(payload),
         }
 
     def parse_final_output(
