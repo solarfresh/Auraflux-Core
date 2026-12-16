@@ -199,7 +199,7 @@ class OntologyAuditor(BaseAgent):
             )
         }
 
-    async def generate(self, messages: List[Message]) -> Message:
+    async def generate(self, messages: List[Message], output_schema=None) -> Message:
         copied_messages = [deepcopy(msg) for msg in messages[-self.config.turn_limit:]]
 
         semantic_report = "Structural diagnostics not executed."
@@ -231,7 +231,7 @@ class OntologyAuditor(BaseAgent):
             else:
                 copied_messages.append(Message(role='user', content=semantic_report, name="System_Diagnostic"))
 
-        response = await super().generate(copied_messages)
+        response = await super().generate(copied_messages, output_schema=output_schema)
 
         if response.metadata is None:
             response.metadata = {}

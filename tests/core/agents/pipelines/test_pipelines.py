@@ -113,7 +113,7 @@ async def test_direct_pipeline_with_messages_payload():
     payload = {"messages": messages}
     result = await pipeline.execute(agent=mock_agent, payload=payload)
 
-    mock_agent.generate.assert_called_once_with(messages)
+    mock_agent.generate.assert_called_once_with(messages, output_schema=None)
     assert result == "Direct response"
 
 

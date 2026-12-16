@@ -333,7 +333,10 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
 
         handler = cast(PlanAndExecuteHandler, agent)
         plan_messages = handler.build_plan_messages(payload, agent)
-        plan_response = await agent.generate(plan_messages)
+        plan_response = await agent.generate(
+            plan_messages,
+            output_schema=agent.stage_output_schema(handler.PLAN_STAGE_KEY),
+        )
         parsed_plan = agent.output_parser.parse_json(plan_response.content)
 
         latency_sec = time.perf_counter() - start_time
@@ -397,7 +400,10 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
 
             # Generate Pass 2 reflection messages and execute repair
             logger.info("refinement_attempt_started", attempt=attempt + 1)
-            refinement_response = await agent.generate(refinement_messages)
+            refinement_response = await agent.generate(
+                refinement_messages,
+                output_schema=agent.stage_output_schema(handler.PLAN_REFINE_STAGE_KEY),
+            )
             refined_plan = agent.output_parser.parse_json(refinement_response.content)
             current_plan = handler.merge_refined_plan(payload, current_plan, refined_plan, validation_result)
 
@@ -453,7 +459,10 @@ class PlanAndExecutePipeline(BaseAgentPipeline):
         logger.info("stage_started")
 
         synth_messages = handler.build_synthesis_messages(payload, plan_output, tool_results, agent)
-        synth_response = await agent.generate(synth_messages)
+        synth_response = await agent.generate(
+            synth_messages,
+            output_schema=agent.stage_output_schema(handler.SYNTHESIS_STAGE_KEY),
+        )
 
         latency_sec = time.perf_counter() - start_time
         logger.info("stage_completed", latency_sec=round(latency_sec, 4))

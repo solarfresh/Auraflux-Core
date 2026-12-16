@@ -2,7 +2,7 @@ import json
 import time
 from abc import ABC
 from copy import deepcopy
-from typing import Any, Dict, Generator, List
+from typing import Any, Dict, Generator, List, Optional
 
 from auraflux_core.core.agents.pipelines.base import (BaseAgentPipeline,
                                                       PipelineRegistry)
@@ -73,8 +73,34 @@ class BaseAgent(ABC):
         """Dynamically format the system message using PromptFormatter."""
         return self.prompt_formatter.format_system_message()
 
-    async def generate(self, messages: List[Message]) -> Message:
-        """Pure LLM inference execution capability."""
+    def stage_output_schema(self, stage_key: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Return the stage's declared output_schema, or None.
+
+        The stage schema is the single source of truth for API-enforced
+        structured output; there is no config-level fallback. A stage
+        without a schema passes nothing and relies on the prompt.
+        """
+        if not stage_key:
+            return None
+        prompt_config = getattr(self.config, "prompt_config", None)
+        stages = getattr(prompt_config, "stages", None)
+        if not isinstance(stages, dict):
+            return None
+        stage_spec = stages.get(stage_key)
+        schema = getattr(stage_spec, "output_schema", None)
+        return schema or None
+
+    async def generate(
+        self,
+        messages: List[Message],
+        output_schema: Optional[Dict[str, Any]] = None,
+    ) -> Message:
+        """Pure LLM inference execution capability.
+
+        output_schema is the current stage's declared schema; when
+        present it is put on the LLMRequest so the provider handler
+        enforces it at the API level.
+        """
         copied_messages = [deepcopy(msg) for msg in messages]
         start_time = time.perf_counter()
 
@@ -87,8 +113,8 @@ class BaseAgent(ABC):
                 max_tokens=self.config.max_tokens,
                 temperature=self.config.temperature,
                 thinking_level=self.config.thinking_level,
-                output_format=self.config.output_format,
-                output_schema=self.config.output_schema
+                output_format="JSON" if output_schema else self.config.output_format,
+                output_schema=output_schema
             )
 
             logger.debug(
