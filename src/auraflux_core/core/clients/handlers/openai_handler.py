@@ -59,12 +59,26 @@ class OpenAIHandler(BaseHandler):
             for msg in request.messages:
                 messages_payload.append({"role": msg.role, "content": msg.content})
 
+            create_kwargs = {}
+            if request.output_schema:
+                # Structured output: enforce the stage schema at the API
+                # level instead of relying on prompt instructions.
+                create_kwargs["response_format"] = {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "stage_output",
+                        "schema": request.output_schema,
+                        "strict": True,
+                    },
+                }
+
             response: ChatCompletion = await self.client.chat.completions.create(
                 model=request.model,
                 messages=messages_payload,
                 max_tokens=request.max_tokens,
                 temperature=request.temperature,
                 top_p=request.top_p,
+                **create_kwargs,
             )
 
             if not response.choices:

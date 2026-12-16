@@ -12,6 +12,8 @@ logger = get_logger(__name__)
 class QueryProbeAgent(BaseAgent, DirectHandler):
     """Signal Probing: backward from a query to observable signals (direct)."""
 
+    DIRECT_STAGE_KEY = "probe"
+
     def build_direct_messages(
         self, agent: BaseAgent, payload: Dict[str, Any]
     ) -> List[Message]:

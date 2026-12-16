@@ -3,7 +3,7 @@
 # from transformers import AutoTokenizer
 # from vllm import AsyncLLMEngine
 # from vllm.engine.arg_utils import AsyncEngineArgs
-# from vllm.sampling_params import SamplingParams
+# from vllm.sampling_params import GuidedDecodingParams, SamplingParams
 
 # from auraflux_core.core.clients.handlers.base_handler import BaseHandler
 # from auraflux_core.core.schemas.clients import (LLMRequest, LLMResponse,
@@ -68,6 +68,10 @@
 #                 temperature=request.temperature,
 #                 top_p=request.top_p,
 #                 max_tokens=request.max_tokens,
+#                 # Guided decoding: enforce the stage schema instead of
+#                 # silently dropping it when this handler is enabled.
+#                 guided_decoding=GuidedDecodingParams(json=request.output_schema)
+#                 if request.output_schema else None,
 #             )
 
 #             request_id = str(uuid4())

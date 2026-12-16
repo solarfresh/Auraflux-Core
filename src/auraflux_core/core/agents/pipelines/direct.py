@@ -19,6 +19,10 @@ class DirectHandler(AgentHandler):
     direct agents are unaffected until they opt in.
     """
 
+    # Stage whose output_schema is enforced for the direct turn.
+    # None means no stage schema is passed (prompt-only format).
+    DIRECT_STAGE_KEY = None
+
     def build_direct_messages(
         self, agent: "BaseAgent", payload: Dict[str, Any]
     ) -> List[Message]:
@@ -51,5 +55,8 @@ class DirectPipeline(BaseAgentPipeline):
     async def _execute_pipeline(self, agent: "BaseAgent", payload: Dict[str, Any], **kwargs) -> Any:
         handler = agent if isinstance(agent, DirectHandler) else DirectHandler()
         messages = handler.build_direct_messages(agent, payload)
-        response = await agent.generate(messages)
+        response = await agent.generate(
+            messages,
+            output_schema=agent.stage_output_schema(handler.DIRECT_STAGE_KEY),
+        )
         return handler.parse_direct_result(agent, response.content)
