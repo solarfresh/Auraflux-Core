@@ -32,3 +32,15 @@ def test_router_concept_explore():
     required, flow = GraphRouter.spec_for("ConceptExplore")
     assert required == ("ConceptExploreAgent", "GraphAgent")
     assert flow == "forward_graph"
+
+
+def test_contexts_map_source_node_payload():
+    agent = _agent()
+    payload = {
+        "source_node": {"label": "L", "content": "C"},
+        "nearby_context": "ctx",
+    }
+    plan = agent.get_plan_context(payload)
+    assert plan == {"target": "C", "context": "ctx"}
+    synthesis = agent.get_synthesis_context(payload, {"kept_framing_items": []}, [])
+    assert synthesis["target"] == "C" and synthesis["context"] == "ctx"

@@ -1,5 +1,18 @@
 from typing import Dict, Tuple
 
+# Canvas action payload contract (single source of truth for new actions):
+# - Chess sends payload as {action_type, source_node, nearby_context}.
+#   action_type is required; the router rejects missing/unknown values.
+# - Agents read the neutral fields target/context, mapped from
+#   source_node (content, then label) and nearby_context in each agent's
+#   context builder. Do not add node-type-specific aliases (query,
+#   proposition, neighbor_context, ...): one name per concept, so a new
+#   node type reuses the same fields instead of forking the contract.
+# - forward_graph actions return an envelope {proposals,
+#   termination_reason}; only "completed" with proposals advances to
+#   GraphAgent. The handoff payload keeps action_type, source_node, and
+#   proposals.
+#
 # action_type -> (required agents in order, flow helper name)
 ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
     "DecompositionAgent": (("DecompositionAgent",), "single"),

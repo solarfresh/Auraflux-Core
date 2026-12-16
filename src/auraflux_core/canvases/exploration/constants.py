@@ -14,7 +14,7 @@ FORWARD_EXPLORATION_QUERY_SYSTEM_PROMPT_EN = (
 
 FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE = (
     "You are a senior forward exploration knowledge architect.\n"
-    "Target Query: {query}\n"
+    "Target Query: {target}\n"
     "Read-Only Neighborhood Context: {context}\n\n"
     "### Instructions (Stage 1: Framing Decomposition):\n"
     "1. Focus solely on the single target query. Use the neighborhood context only as reference for what is already known: avoid repeating directions already covered there, and choose slicing directions that advance beyond it. If the context notes a contradiction or counterexample, treat it as already-known information. Do not modify or restate the context.\n"
@@ -35,7 +35,7 @@ FORWARD_EXPLORATION_QUERY_PLAN_TEMPLATE = (
 
 FORWARD_EXPLORATION_QUERY_PLAN_REFINE_TEMPLATE = (
     "You are a senior forward exploration knowledge architect performing self-audit.\n"
-    "Target Query: {query}\n"
+    "Target Query: {target}\n"
     "Items to Audit: {items}\n"
     "Audit Feedback: {audit_feedback}\n\n"
     "### Instructions (Stage 2: Self-Comparison & Paraphrase Audit):\n"
@@ -56,7 +56,7 @@ FORWARD_EXPLORATION_QUERY_PLAN_REFINE_TEMPLATE = (
 
 FORWARD_EXPLORATION_QUERY_SYNTHESIS_TEMPLATE = (
     "You are a senior forward exploration knowledge architect.\n"
-    "Target Query: {query}\n"
+    "Target Query: {target}\n"
     "Kept Framing Items: {kept_framing_items}\n"
     "Read-Only Neighborhood Context: {context}\n\n"
     "### Instructions (Stage 3: Forward Reasoning / Synthesis):\n"
