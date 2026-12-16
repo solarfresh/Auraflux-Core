@@ -39,7 +39,7 @@ async def test_execute_returns_graph_result():
     state = MagicMock()
     state.metadata = {"last_result": {"nodes": [], "edges": []}}
     orchestrator.strategy.execute = AsyncMock(return_value=state)
-    assert await orchestrator.execute({"source_node": {}}) == {"nodes": [], "edges": []}
+    assert await orchestrator.execute({"action_type": "QueryExplore", "source_node": {}}) == {"nodes": [], "edges": []}
 
 
 @pytest.mark.asyncio
@@ -50,7 +50,7 @@ async def test_execute_non_completed_returns_none():
     state = MagicMock()
     state.metadata = {"last_result": {"proposals": [], "termination_reason": "all_rejected"}}
     orchestrator.strategy.execute = AsyncMock(return_value=state)
-    assert await orchestrator.execute({"source_node": {}}) is None
+    assert await orchestrator.execute({"action_type": "QueryExplore", "source_node": {}}) is None
 
 
 

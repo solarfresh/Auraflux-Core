@@ -8,18 +8,19 @@ from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorSt
 def test_router_transfers_proposals_via_state_payload():
     router = GraphRouter()
     state = OrchestratorState()
-    state.payload = {"source_node": {"id": "q1"}, "context": []}
+    state.payload = {"action_type": "QueryExplore", "source_node": {"id": "q1"}, "context": []}
     agents = {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}
     assert router.get_next_agent(state, agents) == "QueryExploreAgent"
     state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}
     assert router.get_next_agent(state, agents, envelope) == "GraphAgent"
-    assert state.payload == {"action_type": None, "source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
+    assert state.payload == {"action_type": "QueryExplore", "source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
 
 
 def test_router_stops_on_empty_proposals():
     router = GraphRouter()
     state = OrchestratorState()
+    state.payload = {"action_type": "QueryExplore"}
     state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     assert router.get_next_agent(state, {}, {"proposals": [], "termination_reason": "completed"}) is None
 
@@ -30,6 +31,7 @@ def test_router_stops_on_empty_proposals():
 def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
     router = GraphRouter()
     state = OrchestratorState()
+    state.payload = {"action_type": "QueryExplore"}
     state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": termination_reason}
     assert router.get_next_agent(state, {}, envelope) is None
@@ -38,6 +40,29 @@ def test_router_stops_on_non_completed_even_with_proposals(termination_reason):
 def test_router_stops_after_graph():
     router = GraphRouter()
     state = OrchestratorState()
+    state.payload = {"action_type": "QueryExplore"}
     for actor in ("QueryExploreAgent", "GraphAgent"):
         state.history.append(ExecutionStep(actor_name=actor, method_name="step", input_params={}))
     assert router.get_next_agent(state, {}, {"nodes": [], "edges": []}) is None
+
+
+def test_router_missing_action_type_raises():
+    state = OrchestratorState()
+    state.payload = {"source_node": {"id": "q1"}}
+    with pytest.raises(ValueError, match="Unknown or missing action_type"):
+        GraphRouter().get_next_agent(state, {})
+
+
+def test_router_unknown_action_type_raises():
+    state = OrchestratorState()
+    state.payload = {"action_type": "Nope"}
+    with pytest.raises(ValueError, match="Unknown or missing action_type"):
+        GraphRouter().get_next_agent(state, {})
+
+
+def test_router_reads_action_type_from_pipeline_context_payload():
+    state = OrchestratorState()
+    state.payload = {"input": {"action_type": "QueryProbe", "source_node": {"id": "q1"}}}
+    for actor in ("QueryProbeAgent", "GraphAgent"):
+        state.history.append(ExecutionStep(actor_name=actor, method_name="step", input_params={}))
+    assert GraphRouter().get_next_agent(state, {}, {"nodes": [], "edges": []}) is None

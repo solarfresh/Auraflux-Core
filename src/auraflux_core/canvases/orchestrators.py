@@ -3,7 +3,10 @@ from typing import Any, Dict, Optional, Tuple
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.orchestrators.router import BaseAgentRouter
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
+from auraflux_core.core.configs.logging_config import get_logger
 from auraflux_core.core.orchestrators.state import OrchestratorState
+
+logger = get_logger(__name__)
 
 # action_type -> (required agents in order, flow helper name)
 ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
@@ -19,9 +22,6 @@ ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
         "forward_graph",
     ),
 }
-
-DEFAULT_ACTION = "QueryExplore"
-
 
 def _next_single(state, agents, last_result, required):
     actors = [step.actor_name for step in state.history]
@@ -52,19 +52,30 @@ HELPERS = {"single": _next_single, "forward_graph": _next_forward_graph}
 class GraphRouter(BaseAgentRouter):
     """Business router: judge action_type via spec table + flow helpers."""
 
-    required_agents: Tuple[str, ...] = ACTION_SPECS[DEFAULT_ACTION][0]
-
     @staticmethod
     def spec_for(action_type: Optional[str]):
-        action = action_type or DEFAULT_ACTION
-        if action not in ACTION_SPECS:
-            raise ValueError(f"Unknown action_type: {action}")
-        return ACTION_SPECS[action]
+        if action_type not in ACTION_SPECS:
+            logger.error(
+                "graph_router_unknown_action_type",
+                action_type=action_type,
+                known_actions=sorted(ACTION_SPECS),
+            )
+            raise ValueError(
+                f"Unknown or missing action_type: {action_type!r}. "
+                f"Known actions: {sorted(ACTION_SPECS)}"
+            )
+        return ACTION_SPECS[action_type]
 
     def get_next_agent(
         self, state: OrchestratorState, agents: Dict[str, Any], last_result: Any = None
     ) -> Optional[str]:
-        required, helper = self.spec_for(state.payload.get("action_type"))
+        payload = state.payload if isinstance(state.payload, dict) else {}
+        action_type = payload.get("action_type")
+        if action_type is None and isinstance(payload.get("input"), dict):
+            # After a plan_and_execute agent, state.payload holds the
+            # serialized PipelineStepContext; the routing payload is nested.
+            action_type = payload["input"].get("action_type")
+        required, helper = self.spec_for(action_type)
         return HELPERS[helper](state, agents, last_result, required)
 
 
