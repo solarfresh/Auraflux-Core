@@ -1,12 +1,36 @@
 import json
 from typing import TYPE_CHECKING, Any, Dict, List
 
-from auraflux_core.core.agents.pipelines.base import (BaseAgentPipeline,
+from auraflux_core.core.agents.pipelines.base import (AgentHandler,
+                                                      BaseAgentPipeline,
                                                       PipelineRegistry)
 from auraflux_core.core.schemas.messages import Message
 
 if TYPE_CHECKING:
     from auraflux_core.core.agents.base import BaseAgent
+
+
+class DirectHandler(AgentHandler):
+    """
+    Handler interface for DirectPipeline.
+
+    Agents customize the single direct turn through these hooks; both
+    defaults preserve the plain payload-JSON behavior, so existing
+    direct agents are unaffected until they opt in.
+    """
+
+    def build_direct_messages(
+        self, agent: "BaseAgent", payload: Dict[str, Any]
+    ) -> List[Message]:
+        if "messages" in payload and isinstance(payload["messages"], list):
+            return payload["messages"]
+        if "prompt" in payload:
+            return [Message(role="user", content=str(payload["prompt"]), name=agent.name)]
+        content = json.dumps(payload, ensure_ascii=False)
+        return [Message(role="user", content=content, name=agent.name)]
+
+    def parse_direct_result(self, content: str) -> Any:
+        return content
 
 
 @PipelineRegistry.register("direct")
@@ -25,14 +49,7 @@ class DirectPipeline(BaseAgentPipeline):
         ]
 
     async def _execute_pipeline(self, agent: "BaseAgent", payload: Dict[str, Any], **kwargs) -> Any:
-        if "messages" in payload and isinstance(payload["messages"], list):
-            messages = payload["messages"]
-        elif "prompt" in payload:
-            messages = [Message(role="user", content=str(payload["prompt"]), name=agent.name)]
-        else:
-            content = json.dumps(payload, ensure_ascii=False)
-            messages = [Message(role="user", content=content, name=agent.name)]
-
+        handler = agent if isinstance(agent, DirectHandler) else DirectHandler()
+        messages = handler.build_direct_messages(agent, payload)
         response = await agent.generate(messages)
-
-        return response.content
+        return handler.parse_direct_result(response.content)

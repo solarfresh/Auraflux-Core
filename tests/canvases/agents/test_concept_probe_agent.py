@@ -5,6 +5,7 @@ import pytest
 
 from auraflux_core.canvases.orchestrators import GraphRouter
 from auraflux_core.canvases.probe.agents import QueryProbeAgent
+from auraflux_core.core.agents.pipelines.direct import DirectPipeline
 
 
 def _agent(content):
@@ -22,7 +23,7 @@ async def test_happy_path_steps_to_proposals():
         {"step_order": 1, "prerequisite": "p", "action": "a",
          "observable_signal_and_criterion": "s"}]}
     agent = _agent(json.dumps({"result": result_data, "termination_reason": "completed"}))
-    result = await agent.execute({"target": "proposition", "context": "c"})
+    result = await DirectPipeline()._execute_pipeline(agent, {"target": "proposition", "context": "c"})
     assert result["result"] == result_data
     assert result["proposals"][0]["proposition"] == "a"
 
@@ -30,14 +31,14 @@ async def test_happy_path_steps_to_proposals():
 @pytest.mark.asyncio
 async def test_no_steps_empty():
     agent = _agent(json.dumps({"result": None, "termination_reason": "no_probe"}))
-    result = await agent.execute({"target": "p"})
+    result = await DirectPipeline()._execute_pipeline(agent, {"target": "p"})
     assert result["proposals"] == []
 
 
 @pytest.mark.asyncio
 async def test_unparseable_surfaces_as_empty():
     agent = _agent("not json")
-    result = await agent.execute({"target": "p"})
+    result = await DirectPipeline()._execute_pipeline(agent, {"target": "p"})
     assert result["result"] is None and result["proposals"] == []
 
 
