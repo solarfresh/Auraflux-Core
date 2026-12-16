@@ -1,3 +1,21 @@
+from typing import Dict, Tuple
+
+# action_type -> (required agents in order, flow helper name)
+ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
+    "DecompositionAgent": (("DecompositionAgent",), "single"),
+    "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
+    "BoundaryAgent": (("BoundaryAgent",), "single"),
+    "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
+    "QueryProbe": (("QueryProbeAgent", "GraphAgent"), "forward_graph"),
+    "ConceptProbe": (("ConceptProbeAgent", "GraphAgent"), "forward_graph"),
+    "ConceptExplore": (("ConceptExploreAgent", "GraphAgent"), "forward_graph"),
+    "QueryExplore": (
+        ("QueryExploreAgent", "GraphAgent"),
+        "forward_graph",
+    ),
+}
+
+
 def get_json_output_format_en(content_placeholder: str, rationale_placeholder: str) -> str:
     return (
         "### Required Output JSON Format:\n"
