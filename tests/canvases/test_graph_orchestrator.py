@@ -53,3 +53,11 @@ async def test_execute_non_completed_returns_none():
     assert await orchestrator.execute({"source_node": {}}) is None
 
 
+
+
+@pytest.mark.asyncio
+async def test_missing_strategy_raises():
+    agents = {"QueryExploreAgent": MagicMock(), "GraphAgent": MagicMock()}
+    orchestrator = GraphOrchestrator(config=OrchestratorConfig(agents=agents))
+    with pytest.raises(ValueError, match="Strategy is not defined"):
+        await orchestrator.execute({"action_type": "QueryExplore"})

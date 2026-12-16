@@ -83,6 +83,8 @@ class GraphOrchestrator(BaseOrchestrator):
         missing = [name for name in required if name not in self.agents]
         if missing:
             raise ValueError(f"Missing required agents: {', '.join(missing)}")
+        if self.strategy is None:
+            raise ValueError("Strategy is not defined in the configuration.")
         self.state.payload = payload
         state = await self.strategy.execute(
             payload=payload, tools=self.tools, agents=self.agents, state=self.state
