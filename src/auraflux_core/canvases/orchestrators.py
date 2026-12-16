@@ -8,8 +8,6 @@ from auraflux_core.core.orchestrators.state import OrchestratorState
 # action_type -> (required agents in order, flow helper name)
 ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
     "DecompositionAgent": (("DecompositionAgent",), "single"),
-    "ConceptFramingAgent": (("ConceptFramingAgent",), "single"),
-    "ConceptInquiryAgent": (("ConceptInquiryAgent",), "single"),
     "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
     "BoundaryAgent": (("BoundaryAgent",), "single"),
     "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
