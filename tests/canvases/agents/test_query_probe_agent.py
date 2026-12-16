@@ -86,3 +86,20 @@ def test_registry_and_direct_config():
     assert "QueryProbeAgent" in AGENT_REGISTRY
     config = QueryProbeAgentConfig(provider="x", model="y")
     assert config.pipeline_name == "direct"
+
+
+def test_router_stays_on_probe_flow_after_handoff():
+    from auraflux_core.canvases.orchestrators import GraphRouter
+    from auraflux_core.core.orchestrators.state import ExecutionStep, OrchestratorState
+
+    state = OrchestratorState(
+        session_id="s",
+        payload={"action_type": "QueryProbe", "source_node": {"id": "n1"}},
+        history=[ExecutionStep(actor_name="QueryProbeAgent", method_name="_execute_pipeline", input_params={})],
+    )
+    envelope = {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}
+    router = GraphRouter()
+    assert router.get_next_agent(state, {}, envelope) == "GraphAgent"
+    state.history.append(
+        ExecutionStep(actor_name="GraphAgent", method_name="_step_format", input_params={}))
+    assert router.get_next_agent(state, {}, {"nodes": [], "edges": []}) is None

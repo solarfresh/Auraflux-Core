@@ -39,6 +39,7 @@ def _next_forward_graph(state, agents, last_result, required):
     if envelope.get("termination_reason") != "completed" or not proposals:
         return None
     state.payload = {
+        "action_type": state.payload.get("action_type"),
         "source_node": state.payload.get("source_node"),
         "proposals": proposals,
     }

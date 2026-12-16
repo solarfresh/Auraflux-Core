@@ -14,7 +14,7 @@ def test_router_transfers_proposals_via_state_payload():
     state.history.append(ExecutionStep(actor_name="QueryExploreAgent", method_name="step", input_params={}))
     envelope = {"proposals": [{"proposition": "p"}], "termination_reason": "completed"}
     assert router.get_next_agent(state, agents, envelope) == "GraphAgent"
-    assert state.payload == {"source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
+    assert state.payload == {"action_type": None, "source_node": {"id": "q1"}, "proposals": [{"proposition": "p"}]}
 
 
 def test_router_stops_on_empty_proposals():
