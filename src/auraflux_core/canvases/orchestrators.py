@@ -3,25 +3,12 @@ from typing import Any, Dict, Optional, Tuple
 from auraflux_core.core.orchestrators.base import BaseOrchestrator
 from auraflux_core.core.orchestrators.router import BaseAgentRouter
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
+from auraflux_core.canvases.constants import ACTION_SPECS
 from auraflux_core.core.configs.logging_config import get_logger
 from auraflux_core.core.orchestrators.state import OrchestratorState
 
 logger = get_logger(__name__)
 
-# action_type -> (required agents in order, flow helper name)
-ACTION_SPECS: Dict[str, Tuple[Tuple[str, ...], str]] = {
-    "DecompositionAgent": (("DecompositionAgent",), "single"),
-    "HypothesisAnalysisAgent": (("HypothesisAnalysisAgent",), "single"),
-    "BoundaryAgent": (("BoundaryAgent",), "single"),
-    "LogicCritiqueAgent": (("LogicCritiqueAgent",), "single"),
-    "QueryProbe": (("QueryProbeAgent", "GraphAgent"), "forward_graph"),
-    "ConceptProbe": (("ConceptProbeAgent", "GraphAgent"), "forward_graph"),
-    "ConceptExplore": (("ConceptExploreAgent", "GraphAgent"), "forward_graph"),
-    "QueryExplore": (
-        ("QueryExploreAgent", "GraphAgent"),
-        "forward_graph",
-    ),
-}
 
 def _next_single(state, agents, last_result, required):
     actors = [step.actor_name for step in state.history]
