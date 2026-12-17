@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Dict, Optional
 
 import openai
 from openai import AsyncOpenAI
@@ -20,6 +20,88 @@ from auraflux_core.core.schemas.clients import (
     LLMResponse,
     ProviderConfig,
 )
+
+
+def _make_nullable(schema: Dict[str, Any]) -> Dict[str, Any]:
+    """Allow null so a formerly optional field can stay in required."""
+    if "enum" in schema and None not in schema["enum"]:
+        schema["enum"] = [*schema["enum"], None]
+    if "const" in schema:
+        schema["enum"] = [schema.pop("const"), None]
+        return schema
+    schema_type = schema.get("type")
+    if isinstance(schema_type, str):
+        if schema_type != "null":
+            schema["type"] = [schema_type, "null"]
+    elif isinstance(schema_type, list):
+        if "null" not in schema_type:
+            schema["type"] = [*schema_type, "null"]
+    elif "anyOf" in schema:
+        if {"type": "null"} not in schema["anyOf"]:
+            schema["anyOf"] = [*schema["anyOf"], {"type": "null"}]
+    elif "enum" not in schema:
+        return {"anyOf": [schema, {"type": "null"}]}
+    return schema
+
+
+def _strict_output_schema(schema: Dict[str, Any]) -> Dict[str, Any]:
+    """Convert a stage schema to OpenAI strict structured-output form.
+
+    Stage schemas stay provider-neutral and are not rewritten per file;
+    this handler owns the provider difference. Strict mode requires
+    every object to declare ``additionalProperties: false`` and list
+    every property in ``required``, so fields that were optional become
+    nullable instead of absent. Meta keywords strict mode does not
+    accept (``$schema`` and friends) are dropped.
+
+    Free-form objects (a bare ``{"type": "object"}`` or a map typed via
+    ``additionalProperties``) cannot be expressed in strict mode; they
+    convert to a closed empty object, so under OpenAI such a field can
+    only come back empty or null. The input schema is not mutated.
+    """
+    converted: Dict[str, Any] = {}
+    for key, value in schema.items():
+        if key in ("$schema", "$id", "$comment"):
+            continue
+        if key == "properties" and isinstance(value, dict):
+            required = schema.get("required") or []
+            converted[key] = {
+                name: (
+                    _strict_output_schema(prop)
+                    if name in required
+                    else _make_nullable(_strict_output_schema(prop))
+                )
+                for name, prop in value.items()
+            }
+        elif key in ("items", "contains") and isinstance(value, dict):
+            converted[key] = _strict_output_schema(value)
+        elif key in ("anyOf", "oneOf", "allOf") and isinstance(value, list):
+            converted[key] = [
+                _strict_output_schema(branch) if isinstance(branch, dict) else branch
+                for branch in value
+            ]
+        elif key in ("$defs", "definitions") and isinstance(value, dict):
+            converted[key] = {
+                name: _strict_output_schema(definition)
+                for name, definition in value.items()
+            }
+        elif isinstance(value, list):
+            converted[key] = list(value)
+        else:
+            converted[key] = value
+
+    schema_type = converted.get("type")
+    is_object = (
+        schema_type == "object"
+        or (isinstance(schema_type, list) and "object" in schema_type)
+        or "properties" in converted
+    )
+    if is_object:
+        properties = converted.get("properties") or {}
+        converted["properties"] = properties
+        converted["required"] = list(properties)
+        converted["additionalProperties"] = False
+    return converted
 
 
 class OpenAIHandler(BaseHandler):
@@ -67,7 +149,7 @@ class OpenAIHandler(BaseHandler):
                     "type": "json_schema",
                     "json_schema": {
                         "name": "stage_output",
-                        "schema": request.output_schema,
+                        "schema": _strict_output_schema(request.output_schema),
                         "strict": True,
                     },
                 }

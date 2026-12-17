@@ -89,3 +89,19 @@ async def test_inspect_edge_to_source_is_not_orphaned(agent):
     result = await agent.inspect_plan_output({"source_node": SOURCE}, plan)
     assert result.is_valid
     assert [n["id"] for n in plan["nodes"]] == ["c1"]
+
+def test_parse_accepts_null_optional_fields(agent):
+    # OpenAI strict structured output expresses optional fields as
+    # required-but-nullable, so anchor_id/weight/metadata arrive as
+    # null instead of being omitted; the node and edge must survive
+    # with defaults applied.
+    plan = {
+        "nodes": [{**_node("c1"), "anchor_id": None}, _node("q1", "QUERY")],
+        "edges": [{**_edge(), "weight": None, "metadata": None}],
+    }
+    graph = agent.parse_final_output({}, plan, "")
+    assert set(graph["nodes"]) == {"c1", "q1"}
+    assert graph["nodes"]["c1"]["anchor_id"] is None
+    assert len(graph["edges"]) == 1
+    assert graph["edges"][0]["weight"] == 1.0
+    assert graph["edges"][0]["metadata"] == {}

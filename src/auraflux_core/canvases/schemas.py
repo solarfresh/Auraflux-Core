@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from auraflux_core.core.schemas.agents import AgentConfig
 from auraflux_core.core.schemas.tools import ToolConfig
@@ -164,6 +164,21 @@ class ConceptualEdge(BaseModel):
         populate_by_name=True,
         str_strip_whitespace=True
     )
+
+    # weight/metadata are optional in the graph stage schema; providers
+    # that express optional as required-but-nullable (OpenAI strict
+    # structured output) send null instead of omitting the field, so
+    # null normalizes back to the field default rather than failing
+    # validation and discarding the edge.
+    @field_validator("weight", mode="before")
+    @classmethod
+    def _weight_default_on_null(cls, value):
+        return 1.0 if value is None else value
+
+    @field_validator("metadata", mode="before")
+    @classmethod
+    def _metadata_default_on_null(cls, value):
+        return {} if value is None else value
 
 
 class ConceptualGraph(BaseModel):
