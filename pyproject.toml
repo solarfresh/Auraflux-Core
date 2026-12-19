@@ -30,10 +30,16 @@ dependencies = [
     "pydantic==2.12.5",
     "pydantic-settings==2.13.1",
     "structlog==26.1.0",
-    "tenacity==9.1.4"
+    "tenacity==9.1.4",
+    "typing_extensions==4.15.0"
 ]
 
 [project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "pytest-cov==7.1.0"
+]
 viz = [
     "pygraphviz==1.14"
 ]
