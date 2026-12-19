@@ -32,7 +32,7 @@ pytest
 
 ## 5. Recommended Learning Path & Next Steps
 
-To ensure a smooth learning path, follow this recommended progression path when building with **Auraflux-Core**:
+To ensure a smooth learning curve, follow this recommended progression path when building with **Auraflux-Core**:
 
 1. **Phase 1: Foundations & Individual Agents**
    - **[Basic Agent Tutorial (`basic-agent-tutorial.md`)](./basic-agent-tutorial.md)**: Learn how to initialize client managers, configure prompts, and execute individual agents.
