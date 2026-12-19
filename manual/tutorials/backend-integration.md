@@ -48,30 +48,36 @@ Below is a complete, production-ready example demonstrating how to wrap [`Aurafl
 ### Step 3.1: Create `app/services/auraflux_workflow_service.py`
 
 ```python
-from typing import Dict, Any, Optional
-from auraflux_core.engine import AurafluxEngine
-from auraflux_core.core.schemas.engine import EngineConfig
-from auraflux_core.core.schemas.clients import ClientConfig, ProviderConfig, ModelConfig
+import os
+from typing import Any, Dict, Optional
+
 from auraflux_core.core.schemas.agents import AgentConfig
+from auraflux_core.core.schemas.clients import ClientConfig, ModelConfig, ProviderConfig
+from auraflux_core.core.schemas.engine import EngineConfig
 from auraflux_core.core.schemas.orchestrators import OrchestratorConfig
-from auraflux_core.core.configs.settings import AurafluxSettings
+from auraflux_core.engine import AurafluxEngine
+
+
+def build_engine_config() -> EngineConfig:
+    """Build the engine configuration from environment variables.
+
+    A provider is identified by `id`; agents refer to that id through
+    their `provider` field.
+    """
+    provider_config = ProviderConfig(
+        id="openai",
+        type="OPENAI",
+        api_key=os.environ["OPENAI_API_KEY"],
+        supported_families=[ModelConfig(id="gpt-4o", name="GPT-4o")],
+    )
+    return EngineConfig(
+        client_config=ClientConfig(providers=[provider_config])
+    )
+
 
 class AurafluxWorkflowService:
     def __init__(self):
-        self.settings = AurafluxSettings()
-
-        # Configure ClientManager through EngineConfig
-        provider_config = ProviderConfig(
-            api_key=getattr(self.settings, "openai_api_key", "your-api-key")
-        )
-        client_config = ClientConfig(
-            default_provider="openai",
-            providers={"openai": provider_config},
-            models={"gpt-4o": ModelConfig(id="gpt-4o", provider="openai")}
-        )
-        engine_config = EngineConfig(client_config=client_config)
-
-        self.engine = AurafluxEngine(config=engine_config)
+        self.engine = AurafluxEngine(config=build_engine_config())
 
     async def initialize(self):
         """Asynchronously initialize the AurafluxEngine and underlying ClientManager."""
@@ -85,28 +91,32 @@ class AurafluxWorkflowService:
         self,
         agent_type: str,
         payload: Dict[str, Any],
-        config: Optional[AgentConfig] = None
+        config: Optional[AgentConfig] = None,
     ) -> Dict[str, Any]:
         """Execute an agent via AurafluxEngine."""
-        agent_config = config or AgentConfig(model="gpt-4o")
+        agent_config = config or AgentConfig(
+            name="assistant",
+            provider="openai",
+            model="gpt-4o",
+        )
         return await self.engine.execute_agent(
             agent_type=agent_type,
             payload=payload,
-            config=agent_config
+            config=agent_config,
         )
 
     async def execute_orchestrator(
         self,
         orchestrator_type: str,
         payload: Dict[str, Any],
-        config: Optional[OrchestratorConfig] = None
+        config: Optional[OrchestratorConfig] = None,
     ) -> Dict[str, Any]:
         """Execute an orchestrator via AurafluxEngine."""
         orchestrator_config = config or OrchestratorConfig(timeout=60.0, max_retries=3)
         return await self.engine.execute_orchestrator(
             orchestrator_type=orchestrator_type,
             payload=payload,
-            config=orchestrator_config
+            config=orchestrator_config,
         )
 ```
 
@@ -137,7 +147,7 @@ router = APIRouter(prefix="/workflow", tags=["Auraflux Workflow"])
 
 class ExecutionRequest(BaseModel):
     execution_type: str = "agent" # "agent" or "orchestrator"
-    target_type: str = "basic_agent"
+    target_type: str = "default"  # a name from AGENT_REGISTRY / ORCHESTRATOR_REGISTRY
     payload: Dict[str, Any]
     agent_config: Optional[AgentConfig] = None
     orchestrator_config: Optional[OrchestratorConfig] = None
@@ -180,6 +190,6 @@ app.include_router(router)
 
 1. **Engine Facade Pattern**: Always delegate execution requests through [`AurafluxEngine`](../../src/auraflux_core/engine.py:11) rather than directly instantiating low-level clients or strategies.
 2. **Defensive Initialization**: Ensure `engine.initialize()` is awaited in your application lifespan handler before accepting traffic.
-3. **Environment Configuration**: Securely load API keys and credentials via environment variables and [`AurafluxSettings`](../../src/auraflux_core/core/configs/settings.py).
+3. **Environment Configuration**: Securely load API keys and credentials via environment variables; the example reads `OPENAI_API_KEY` in `build_engine_config()`.
 4. **Pydantic Validation**: Utilize [`AgentConfig`](../../src/auraflux_core/core/schemas/agents.py) and [`OrchestratorConfig`](../../src/auraflux_core/core/schemas/orchestrators.py:15) to validate parameters such as timeouts, retries, and model parameters.
 5. **Standardized Responses**: Rely on `AurafluxEngine`'s standardized response dictionaries (`status`, `result`/`final_state`, `metadata`) for consistent API error handling and status reporting.
