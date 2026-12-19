@@ -24,6 +24,7 @@ dependencies = [
     "chardet==7.6.0",
     "google-genai==1.64.0",
     "networkx==3.6.1",
+    "numpy==2.4.3",
     "openai==2.23.0",
     "opensearch-py==3.2.0",
     "pydantic==2.12.5",
