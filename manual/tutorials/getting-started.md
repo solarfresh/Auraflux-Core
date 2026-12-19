@@ -4,16 +4,16 @@ This guide helps you set up your development environment, install dependencies, 
 
 ## 1. Prerequisites
 
-- Python 3.10+
+- Python 3.12+
 - Conda or virtual environment tool (as required by project environment governance rules)
 
 ## 2. Installation
 
-Clone the repository and install dependencies within your designated virtual environment:
+Clone the repository and install dependencies within your designated virtual environment. Dependencies are declared in `pyproject.toml`; the `dev` extra adds the test tooling:
 
 ```bash
 # Example using conda or venv
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
 ## 3. Basic Configuration
@@ -32,7 +32,7 @@ pytest
 
 ## 5. Recommended Learning Path & Next Steps
 
-To ensure a smooth learning curve, follow this recommended progression path when building with **Auraflux-Core**:
+To ensure a smooth learning path, follow this recommended progression path when building with **Auraflux-Core**:
 
 1. **Phase 1: Foundations & Individual Agents**
    - **[Basic Agent Tutorial (`basic-agent-tutorial.md`)](./basic-agent-tutorial.md)**: Learn how to initialize client managers, configure prompts, and execute individual agents.
